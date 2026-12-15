@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="dark"> 
+<html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -146,6 +146,16 @@
           #featured-carousel .featured-slide > div:first-child { aspect-ratio:16/9; }
         }
 
+
+        /* Bienvenida al canal: queda por debajo de los modales operativos para no bloquearlos. */
+        #whatsapp-welcome-modal { z-index: 100; }
+        #whatsapp-welcome-modal .welcome-dialog { animation: popInModal .32s cubic-bezier(.16,1,.3,1) both; }
+
+        /* Validación del monto pagado antes de abrir el formulario de comprobante. */
+        #payment-amount-modal { z-index: 220; }
+        #payment-amount-modal .amount-dialog { animation: popInModal .28s cubic-bezier(.16,1,.3,1) both; }
+        #payment-amount-feedback[ data-state="error" ] { color:#fecaca; background:rgba(127,29,29,.28); border:1px solid rgba(248,113,113,.4); }
+        #payment-amount-feedback[ data-state="success" ] { color:#a7f3d0; background:rgba(6,95,70,.22); border:1px solid rgba(52,211,153,.4); }
     </style>
 
     <!-- Ajustes de visibilidad para el widget de soporte Tawk.to -->
@@ -190,6 +200,30 @@
 
 </head>
 <body class="bg-[#0a0d14] text-slate-100 min-h-screen flex flex-col selection:bg-[#00ffcc] selection:text-black custom-scrollbar">
+
+<!-- Bienvenida: invitación al canal oficial de WhatsApp -->
+<div id="whatsapp-welcome-modal" class="hidden fixed inset-0 items-center justify-center p-4 bg-black/85 backdrop-blur-md opacity-0 transition-opacity duration-300" aria-hidden="true" onclick="if(event.target===this) closeWhatsappWelcomeModal()">
+    <div class="welcome-dialog relative w-full max-w-md overflow-hidden rounded-3xl border border-emerald-400/40 bg-slate-900 shadow-2xl shadow-emerald-950/40" role="dialog" aria-modal="true" aria-labelledby="whatsapp-welcome-title" onclick="event.stopPropagation()">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-400/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-red-600/10 blur-3xl"></div>
+        <div class="relative p-6 text-center sm:p-8">
+            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/10 shadow-lg shadow-emerald-950/30">
+                <i class="fa-brands fa-whatsapp text-4xl text-emerald-400"></i>
+            </div>
+            <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-200">
+                <i class="fa-solid fa-snowflake"></i> Antasax Store · Navidad
+            </span>
+            <h2 id="whatsapp-welcome-title" class="font-orbitron text-xl font-black leading-tight text-white sm:text-2xl">¡Únete a nuestro <span class="text-emerald-400">Canal de WhatsApp</span>!</h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">Síguenos para recibir novedades, promociones y avisos especiales de Antasax Store. ¡No te pierdas nuestras actualizaciones!</p>
+            <a href="https://whatsapp.com/channel/0029VbE6ZbVBqbrIMdIMY32y" target="_blank" rel="noopener noreferrer" class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-950/30 transition hover:from-emerald-300 hover:to-teal-400 active:scale-[.98]">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Seguir nuestro canal
+                <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-xs"></i>
+            </a>
+            <button type="button" onclick="closeWhatsappWelcomeModal()" class="mt-3 w-full rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-3 text-xs font-bold text-slate-300 transition hover:border-slate-500 hover:bg-slate-700 hover:text-white">Cerrar y entrar a la tienda</button>
+            <p class="mt-4 text-[10px] text-slate-500"><i class="fa-solid fa-lock mr-1"></i> Canal oficial · Solo novedades y promociones</p>
+        </div>
+    </div>
+</div>
 
 <!-- ===================================================================== -->
     <!-- CARTEL INFORMATIVO: CANJE DE MONEDAS DE TIKTOK                       -->
@@ -879,6 +913,24 @@
             </section>
 
             <!-- BLOQUE 2 Y 3: CUPÓN DE DESCUENTO, MÉTODOS DE PAGO Y FORMULARIO DE COMPROBANTE -->
+            <!-- Validación obligatoria del monto pagado para el paquete seleccionado -->
+            <div id="payment-amount-modal" class="hidden fixed inset-0 items-center justify-center p-4 bg-black/85 backdrop-blur-md" aria-hidden="true" onclick="if(event.target===this) closePaymentAmountModal()">
+                <div class="amount-dialog relative w-full max-w-md rounded-3xl border-2 border-emerald-400/50 bg-slate-900 p-6 sm:p-7 shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="payment-amount-title">
+                    <div class="absolute -top-12 -right-10 h-36 w-36 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
+                    <h2 id="payment-amount-title" class="relative font-orbitron text-lg sm:text-xl font-black text-white mb-2">Confirmación del pago</h2>
+                    <p class="relative text-sm text-slate-200 leading-relaxed mb-4">Atención: indíquenos cuál fue el monto exacto que usted pasó</p>
+                    <p id="payment-amount-package" class="relative mb-3 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-emerald-300"></p>
+                    <label for="payment-amount-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Monto pagado</label>
+                    <div class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-950 px-3 focus-within:border-emerald-400">
+                        <span class="text-slate-400 font-bold">Bs.</span>
+                        <input id="payment-amount-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 960,00" class="w-full bg-transparent py-3 text-white outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault(); validatePaymentAmount();}">
+                    </div>
+                    <div id="payment-amount-feedback" class="hidden mt-3 rounded-xl px-3 py-3 text-xs leading-relaxed" role="alert" aria-live="assertive"></div>
+                    <button type="button" onclick="validatePaymentAmount()" class="mt-4 w-full rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-3.5 text-sm font-extrabold text-slate-950 hover:from-emerald-300 hover:to-teal-300">Validar monto y continuar</button>
+                    <button type="button" onclick="closePaymentAmountModal()" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancelar</button>
+                </div>
+            </div>
+
             <section id="payment-section" class="scroll-mt-24 mb-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
                 
                 <!-- Bloque 2: Cupón de Descuento + Datos de Pago Móvil VIP -->
@@ -1539,6 +1591,7 @@
         };
         let activeCoupon = null;
         let currentExactAmountRaw = '960';
+        let paymentAmountValidated = false;
 
         // Catálogo oficial de cupones de descuento válidos
         const validCoupons = {
@@ -2437,6 +2490,33 @@
         }
 
         // =====================================================================
+        // MODAL DE BIENVENIDA DEL CANAL OFICIAL DE WHATSAPP
+        // =====================================================================
+        function openWhatsappWelcomeModal() {
+            const modal = document.getElementById('whatsapp-welcome-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(() => modal.classList.remove('opacity-0'));
+        }
+
+        function closeWhatsappWelcomeModal() {
+            const modal = document.getElementById('whatsapp-welcome-modal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            modal.classList.add('opacity-0');
+            modal.setAttribute('aria-hidden', 'true');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeWhatsappWelcomeModal();
+        });
+
+        // =====================================================================
         // CÁLCULOS DE PRECIOS Y CUPONES
         // =====================================================================
         function formatBsNumber(amount) {
@@ -3022,6 +3102,7 @@
             // Actualiza tanto el resumen de pago como el resaltado visual de la tarjeta elegida.
             currentSelectedGame = game;
             currentSelectedPackage = { game, name, priceValue };
+            paymentAmountValidated = false;
             updateQuickSwitcher(game);
             updateAllPricingUI();
 
@@ -3042,8 +3123,102 @@
             });
         }
 
-        // Redirección Dinámica a Formularios de Google + Registro en historial interno si está logueado
+        // Validación reutilizable: toma siempre el precio del paquete actualmente seleccionado.
+        function openPaymentAmountModal() {
+            if (!currentSelectedPackage || !Number.isFinite(Number(currentSelectedPackage.priceValue)) || Number(currentSelectedPackage.priceValue) <= 0) {
+                showToast('Selecciona primero un paquete disponible.', 'error');
+                return;
+            }
+            const modal = document.getElementById('payment-amount-modal');
+            const input = document.getElementById('payment-amount-input');
+            const feedback = document.getElementById('payment-amount-feedback');
+            const packageLabel = document.getElementById('payment-amount-package');
+            const expected = Number(currentSelectedPackage.priceValue);
+            packageLabel.textContent = `${currentSelectedPackage.game} · ${currentSelectedPackage.name} · Precio: ${formatBsLabel(expected)}`;
+            input.value = '';
+            feedback.textContent = '';
+            feedback.className = 'hidden mt-3 rounded-xl px-3 py-3 text-xs leading-relaxed';
+            feedback.removeAttribute('data-state');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closePaymentAmountModal() {
+            const modal = document.getElementById('payment-amount-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function parsePaymentMoney(rawValue) {
+            let value = String(rawValue ?? '').trim().replace(/[^0-9,.-]/g, '');
+            if (!value || value === '-' || value === '.' || value === ',') return null;
+            const lastComma = value.lastIndexOf(',');
+            const lastDot = value.lastIndexOf('.');
+            if (lastComma !== -1 && lastDot !== -1) {
+                // El último separador se interpreta como decimal; el otro como miles.
+                const decimalSeparator = lastComma > lastDot ? ',' : '.';
+                const thousandsSeparator = decimalSeparator === ',' ? '.' : ',';
+                value = value.split(thousandsSeparator).join('').replace(decimalSeparator, '.');
+            } else if (lastComma !== -1) {
+                const decimals = value.length - lastComma - 1;
+                value = decimals > 0 && decimals <= 2 ? value.replace(',', '.') : value.replace(/,/g, '');
+            } else if (lastDot !== -1) {
+                const decimals = value.length - lastDot - 1;
+                if (decimals > 2) value = value.replace(/\./g, '');
+            }
+            const parsed = Number(value);
+            return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+        }
+
+        function validatePaymentAmount() {
+            const input = document.getElementById('payment-amount-input');
+            const feedback = document.getElementById('payment-amount-feedback');
+            const entered = parsePaymentMoney(input.value);
+            const expected = Number(currentSelectedPackage?.priceValue);
+            if (entered === null || !Number.isFinite(expected) || expected <= 0) {
+                feedback.dataset.state = 'error';
+                feedback.textContent = 'Introduce un monto válido mayor que cero.';
+                feedback.classList.remove('hidden');
+                input.focus();
+                return;
+            }
+            // Comparación en céntimos para evitar errores de precisión de punto flotante.
+            const enteredCents = Math.round((entered + Number.EPSILON) * 100);
+            const expectedCents = Math.round((expected + Number.EPSILON) * 100);
+            if (enteredCents < expectedCents) {
+                const difference = (expectedCents - enteredCents) / 100;
+                feedback.dataset.state = 'error';
+                feedback.textContent = `Error: el monto que usted pasó es menor al precio original del paquete, por favor haga otro pago con lo que falta. Monto faltante: ${formatBsLabel(difference)}`;
+                feedback.classList.remove('hidden');
+                return;
+            }
+            if (enteredCents > expectedCents) {
+                feedback.dataset.state = 'error';
+                feedback.textContent = `El monto ingresado supera el precio original del paquete (${formatBsLabel(expected)}). Verifica el monto antes de continuar.`;
+                feedback.classList.remove('hidden');
+                return;
+            }
+            paymentAmountValidated = true;
+            closePaymentAmountModal();
+            processGoogleFormRedirect();
+        }
+
+        // El botón siempre exige validar el importe antes de abrir el formulario externo.
         function redirectToGoogleForm() {
+            if (paymentAmountValidated) {
+                paymentAmountValidated = false;
+                processGoogleFormRedirect();
+                return;
+            }
+            openPaymentAmountModal();
+        }
+
+        // Redirección Dinámica a Formularios de Google + Registro en historial interno si está logueado
+        function processGoogleFormRedirect() {
             const formRoblox = "https://docs.google.com/forms/d/e/1FAIpQLScB4aRsUysLijv1N7FKDmZ7jp8oaQjIpgy7s6B-rGq5_CkGOQ/viewform?usp=header";
             const formGeneral = "https://docs.google.com/forms/d/e/1FAIpQLSf7NaH0IcMIC2GeQHkKC1cHbD4DM_lG2RmiAEDCCgF_2zzjTg/viewform?usp=header";
 
@@ -3229,7 +3404,10 @@
                 const authModal = document.getElementById('auth-modal');
                 const tiktokModal = document.getElementById('tiktok-redeem-modal');
                 const redeemModal = document.getElementById('redeem-code-modal');
-                if (tiktokModal && !tiktokModal.classList.contains('hidden')) {
+                const amountModal = document.getElementById('payment-amount-modal');
+                if (amountModal && !amountModal.classList.contains('hidden')) {
+                    closePaymentAmountModal();
+                } else if (tiktokModal && !tiktokModal.classList.contains('hidden')) {
                     forceCloseTikTokRedeemModal();
                 } else if (authModal && !authModal.classList.contains('hidden')) {
                     forceCloseAuthModal();
@@ -3282,6 +3460,8 @@
         window.onload = function() {
             createChristmasSnow();
             window.scrollTo(0, 0);
+            // Mostrar el aviso una sola vez por carga, sin superponerse a modales de mayor prioridad.
+            setTimeout(openWhatsappWelcomeModal, 350);
 
 
             // Asignar las portadas de todos los productos del catálogo.
