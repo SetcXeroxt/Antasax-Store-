@@ -198,6 +198,7 @@
         }
     </style>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-[#0a0d14] text-slate-100 min-h-screen flex flex-col selection:bg-[#00ffcc] selection:text-black custom-scrollbar">
 
@@ -931,6 +932,33 @@
                 </div>
             </div>
 
+            <!-- Formulario interno de comprobante conectado a Supabase -->
+            <div id="internal-voucher-modal" class="hidden fixed inset-0 z-[230] items-center justify-center p-3 sm:p-5 bg-black/90 backdrop-blur-md" aria-hidden="true">
+                <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl border border-emerald-400/40 bg-slate-900 p-5 sm:p-7 shadow-2xl">
+                    <div class="flex items-start justify-between gap-4 mb-5">
+                        <div><span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">ANTASAX STORE · Pago Móvil</span><h2 class="font-orbitron text-xl font-black text-white mt-1">Enviar comprobante</h2><p class="text-xs text-slate-400 mt-1">Completa tus datos para registrar tu solicitud.</p></div>
+                        <button type="button" onclick="closeInternalVoucherForm()" class="text-2xl text-slate-400 hover:text-white" aria-label="Cerrar">×</button>
+                    </div>
+                    <div id="voucher-selected-summary" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-200 mb-5"></div>
+                    <form id="internal-voucher-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="block text-xs text-slate-300">Nombre completo *<input id="voucher-customer-name" required maxlength="100" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-white outline-none focus:border-emerald-400" placeholder="Tu nombre"></label>
+                            <label class="block text-xs text-slate-300">Teléfono *<input id="voucher-customer-phone" required maxlength="30" inputmode="tel" autocomplete="tel" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-white outline-none focus:border-emerald-400" placeholder="0412-0000000"></label>
+                        </div>
+                        <div id="voucher-dynamic-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="block text-xs text-slate-300">Método de pago<input value="Pago Móvil" readonly class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-emerald-300 font-bold"></label>
+                            <label class="block text-xs text-slate-300">Referencia de Pago Móvil *<input id="voucher-payment-reference" required maxlength="80" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-white outline-none focus:border-emerald-400" placeholder="Número de referencia"></label>
+                        </div>
+                        <label class="block text-xs text-slate-300">Captura del comprobante *<input id="voucher-proof-file" type="file" required accept="image/png,image/jpeg,image/webp" class="mt-1.5 block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-400 file:px-3 file:py-2 file:text-xs file:font-bold file:text-slate-950"></label>
+                        <p class="text-[10px] text-slate-500">Formatos permitidos: JPG, PNG o WEBP. Tamaño máximo: 5 MB. Tu solicitud queda pendiente de verificación; subir el comprobante no confirma el pago.</p>
+                        <p id="voucher-submit-message" class="hidden rounded-xl border px-3 py-3 text-xs" role="status" aria-live="polite"></p>
+                        <button id="voucher-submit-button" type="submit" class="w-full rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-4 py-3.5 text-sm font-extrabold text-slate-950 hover:brightness-110">SUBIR COMPROBANTE Y REGISTRAR ORDEN</button>
+                        <button type="button" onclick="closeInternalVoucherForm()" class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-300">Cancelar</button>
+                    </form>
+                </div>
+            </div>
+
             <section id="payment-section" class="scroll-mt-24 mb-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
                 
                 <!-- Bloque 2: Cupón de Descuento + Datos de Pago Móvil VIP -->
@@ -1087,10 +1115,10 @@
 
                             <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-2">
                                 <p class="text-slate-300 font-semibold flex items-center gap-2">
-                                    <i class="fa-solid fa-file-pen text-purple-400"></i> Formulario Oficial de Registro
+                                    <i class="fa-solid fa-file-pen text-purple-400"></i> Formulario interno de registro
                                 </p>
                                 <p class="text-[11px] text-slate-400 leading-relaxed">
-                                    Haz clic en el botón de abajo para ser redirigido automáticamente al formulario oficial correspondiente a <strong id="form-game-label" class="text-white">Free Fire</strong> donde podrás subir tu captura de pago y datos de cuenta.
+                                    Completa el formulario interno para enviar tu comprobante y los datos necesarios de <strong id="form-game-label" class="text-white">Free Fire</strong>.
                                 </p>
                             </div>
 
@@ -1098,7 +1126,7 @@
                             <button type="button" id="submit-voucher-form-btn" onclick="redirectToGoogleForm()" 
                                     class="w-full mt-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-xl shadow-emerald-950/40 transition-all transform hover:scale-[1.02] active:scale-95">
                                 <i class="fa-solid fa-paper-plane text-lg"></i>
-                                <span>Ir a Formulario de Comprobante</span>
+                                <span>Enviar Comprobante</span>
                             </button>
 
                             <!-- Aviso de bloqueo cuando el usuario no ha iniciado sesión con su cuenta interna -->
@@ -2427,7 +2455,7 @@
                         <i class="fa-solid fa-receipt text-3xl text-slate-600 mb-3"></i>
                         <p class="text-sm font-bold text-slate-300">Aún no tienes pedidos registrados</p>
                         <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                            Selecciona un paquete en Free Fire, Roblox o Blood Strike y haz clic en "Ir a Formulario de Comprobante" para guardarlo aquí.
+                            Selecciona un paquete en Free Fire, Roblox o Blood Strike y haz clic en "Enviar Comprobante" para guardarlo aquí.
                         </p>
                         <button type="button" onclick="showHomeView()" class="mt-4 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all">
                             Ir al Catálogo
@@ -3207,46 +3235,151 @@
             processGoogleFormRedirect();
         }
 
-        // El botón siempre exige validar el importe antes de abrir el formulario externo.
+        // Supabase: la clave publishable es apta para frontend; RLS debe proteger la base.
+        const ANTASAX_SUPABASE_URL = 'https://rhwpfpzaypyhzpkmvmnm.supabase.co';
+        const ANTASAX_SUPABASE_KEY = 'sb_publishable_0qdMGHZNazoEkrHfK6gbHA_5dseu82N';
+        const antasaxSupabase = window.supabase.createClient(ANTASAX_SUPABASE_URL, ANTASAX_SUPABASE_KEY);
+
         function redirectToGoogleForm() {
-            if (paymentAmountValidated) {
-                paymentAmountValidated = false;
-                processGoogleFormRedirect();
+            if (!paymentAmountValidated) {
+                openPaymentAmountModal();
                 return;
             }
-            openPaymentAmountModal();
+            paymentAmountValidated = false;
+            processGoogleFormRedirect();
         }
 
-        // Redirección Dinámica a Formularios de Google + Registro en historial interno si está logueado
         function processGoogleFormRedirect() {
-            const formRoblox = "https://docs.google.com/forms/d/e/1FAIpQLScB4aRsUysLijv1N7FKDmZ7jp8oaQjIpgy7s6B-rGq5_CkGOQ/viewform?usp=header";
-            const formGeneral = "https://docs.google.com/forms/d/e/1FAIpQLSf7NaH0IcMIC2GeQHkKC1cHbD4DM_lG2RmiAEDCCgF_2zzjTg/viewform?usp=header";
-
+            if (!currentSelectedPackage || Number(currentSelectedPackage.priceValue) <= 0) {
+                showToast('Selecciona primero un paquete disponible.', 'error');
+                return;
+            }
             const activeUser = getActiveUser();
             if (!activeUser) {
                 showVoucherBlockedNotice();
-                showToast('Debes iniciar sesión o crear tu cuenta primero para ir al formulario.', 'error');
+                showToast('Inicia sesión o crea tu cuenta para continuar.', 'error');
                 return;
             }
-
             hideVoucherBlockedNotice();
-
             const finalPrice = calculateFinalPrice(currentSelectedPackage.priceValue);
-            recordOrderForActiveUser({
-                game: currentSelectedGame,
-                packageName: currentSelectedPackage.name,
-                finalAmountLabel: formatBsLabel(finalPrice),
-                couponCode: activeCoupon ? `${activeCoupon.code} (-${activeCoupon.discountPercent}%)` : null
-            });
-            syncAuthUI();
-            showToast('Pedido guardado en tu historial interno.');
+            const summary = document.getElementById('voucher-selected-summary');
+            summary.textContent = `${currentSelectedGame} · ${currentSelectedPackage.name} · Total: ${formatBsLabel(finalPrice)}`;
+            const nameInput = document.getElementById('voucher-customer-name');
+            if (!nameInput.value) nameInput.value = activeUser.fullName || activeUser.gamerTag || activeUser.username || '';
+            renderVoucherDynamicFields(currentSelectedGame, activeUser);
+            const modal = document.getElementById('internal-voucher-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('overflow-hidden');
+        }
 
-            if (currentSelectedGame === 'Roblox') {
-                window.open(formRoblox, '_blank');
+        function closeInternalVoucherForm() {
+            const modal = document.getElementById('internal-voucher-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function voucherInput(id, label, placeholder, required = true, type = 'text', value = '') {
+            return `<label class="block text-xs text-slate-300">${label}${required ? ' *' : ' (opcional)'}<input id="${id}" type="${type}" ${required ? 'required' : ''} maxlength="120" value="${String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}" placeholder="${placeholder}" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-white outline-none focus:border-emerald-400"></label>`;
+        }
+
+        function renderVoucherDynamicFields(game, user) {
+            const box = document.getElementById('voucher-dynamic-fields');
+            const g = String(game || '').toLowerCase();
+            if (g.includes('roblox')) {
+                box.innerHTML = voucherInput('voucher-roblox-user', 'Usuario de Roblox', '@usuario', true, 'text', user?.robloxUser || '') +
+                    voucherInput('voucher-roblox-extra', 'Dato adicional de Roblox', 'Indicación adicional (si aplica)', false);
+            } else if (['free fire','blood strike','mobile legends','call of duty','pubg','minecraft'].some(x => g.includes(x))) {
+                let saved = '';
+                if (g.includes('free fire')) saved = user?.freeFireId || '';
+                if (g.includes('blood strike')) saved = user?.bloodStrikeId || '';
+                box.innerHTML = voucherInput('voucher-player-id', 'ID de jugador', 'Escribe tu ID', true, 'text', saved) +
+                    voucherInput('voucher-server-region', 'Servidor / región', 'Ej. LATAM, América', false);
             } else {
-                window.open(formGeneral, '_blank');
+                box.innerHTML = voucherInput('voucher-email', 'Correo electrónico de la cuenta', 'correo@ejemplo.com', true, 'email', user?.email || '');
             }
         }
+
+        function setVoucherMessage(message, isError = false) {
+            const el = document.getElementById('voucher-submit-message');
+            el.textContent = message;
+            el.className = 'rounded-xl border px-3 py-3 text-xs ' + (isError ? 'border-rose-500/40 bg-rose-950/40 text-rose-200' : 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200');
+        }
+
+        document.getElementById('internal-voucher-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const button = document.getElementById('voucher-submit-button');
+            const file = document.getElementById('voucher-proof-file').files[0];
+            const reference = document.getElementById('voucher-payment-reference').value.trim();
+            const customerName = document.getElementById('voucher-customer-name').value.trim();
+            const customerPhone = document.getElementById('voucher-customer-phone').value.trim();
+            const msg = document.getElementById('voucher-submit-message');
+            msg.classList.add('hidden');
+            if (!file || !customerName || !customerPhone || !reference) {
+                setVoucherMessage('Completa todos los campos obligatorios y adjunta el comprobante.', true); return;
+            }
+            if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+                setVoucherMessage('El comprobante debe ser JPG, PNG o WEBP y no superar 5 MB.', true); return;
+            }
+            const activeUser = getActiveUser();
+            const details = { customer_account: activeUser?.username || null };
+            const game = String(currentSelectedGame || currentSelectedPackage.game || '');
+            if (document.getElementById('voucher-player-id')) {
+                details.player_id = document.getElementById('voucher-player-id').value.trim();
+                details.server_region = document.getElementById('voucher-server-region').value.trim();
+            }
+            if (document.getElementById('voucher-roblox-user')) {
+                details.roblox_user = document.getElementById('voucher-roblox-user').value.trim();
+                details.roblox_extra = document.getElementById('voucher-roblox-extra').value.trim();
+            }
+            if (document.getElementById('voucher-email')) details.email = document.getElementById('voucher-email').value.trim();
+            const finalPrice = Number(calculateFinalPrice(currentSelectedPackage.priceValue));
+            const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            const filePath = `orders/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+            button.disabled = true;
+            button.textContent = 'SUBIENDO COMPROBANTE...';
+            try {
+                const { error: uploadError } = await antasaxSupabase.storage.from('comprobantes').upload(filePath, file, {
+                    cacheControl: '3600', upsert: false, contentType: file.type
+                });
+                if (uploadError) throw uploadError;
+                const { data: publicData } = antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
+                const proofUrl = publicData?.publicUrl;
+                if (!proofUrl) throw new Error('No se pudo obtener la URL del comprobante.');
+                const orderId = crypto.randomUUID();
+                const { error: insertError } = await antasaxSupabase.from('orders').insert([{
+                    id: orderId,
+                    customer_name: customerName,
+                    customer_phone: customerPhone,
+                    product: game,
+                    package: currentSelectedPackage.name,
+                    amount: finalPrice,
+                    payment_method: 'Pago Móvil',
+                    payment_reference: reference,
+                    proof_url: proofUrl,
+                    details,
+                    status: 'Pendiente'
+                }]);
+                if (insertError) throw insertError;
+                if (activeUser) {
+                    recordOrderForActiveUser({ game, packageName: currentSelectedPackage.name, finalAmountLabel: formatBsLabel(finalPrice), couponCode: activeCoupon ? `${activeCoupon.code} (-${activeCoupon.discountPercent}%)` : null });
+                    syncAuthUI();
+                }
+                setVoucherMessage(`¡Solicitud registrada! Tu número de orden es ${orderId}. El pago será revisado antes de procesar la recarga.`);
+                this.reset();
+                setTimeout(() => closeInternalVoucherForm(), 2600);
+                showToast('Comprobante enviado. Orden pendiente de revisión.');
+            } catch (error) {
+                console.error('Error registrando comprobante:', error);
+                setVoucherMessage(error.message || 'No se pudo registrar la orden. Inténtalo nuevamente.', true);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'SUBIR COMPROBANTE Y REGISTRAR ORDEN';
+            }
+        });
 
         // Copiar texto al portapapeles: Clipboard API con alternativa para navegadores antiguos.
         async function copyText(value) {
