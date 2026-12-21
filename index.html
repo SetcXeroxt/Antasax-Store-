@@ -3341,15 +3341,17 @@
             const filePath = `orders/${Date.now()}-${crypto.randomUUID()}.${extension}`;
             button.disabled = true;
             button.textContent = 'SUBIENDO COMPROBANTE...';
+            let currentStep = 'subir el comprobante a Storage';
             try {
-                const { error: uploadError } = await antasaxSupabase.storage.from('payment-proofs').upload(filePath, file, {
+                const { error: uploadError } = await antasaxSupabase.storage.from('comprobantes').upload(filePath, file, {
                     cacheControl: '3600', upsert: false, contentType: file.type
                 });
                 if (uploadError) throw uploadError;
-                const { data: publicData } = antasaxSupabase.storage.from('payment-proofs').getPublicUrl(filePath);
+                const { data: publicData } = antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
                 const proofUrl = publicData?.publicUrl;
                 if (!proofUrl) throw new Error('No se pudo obtener la URL del comprobante.');
                 const orderId = crypto.randomUUID();
+                currentStep = 'guardar la orden en la tabla public.orders';
                 const { error: insertError } = await antasaxSupabase.from('orders').insert([{
                     id: orderId,
                     customer_name: customerName,
@@ -3373,8 +3375,9 @@
                 setTimeout(() => closeInternalVoucherForm(), 2600);
                 showToast('Comprobante enviado. Orden pendiente de revisión.');
             } catch (error) {
-                console.error('Error registrando comprobante:', error);
-                setVoucherMessage(error.message || 'No se pudo registrar la orden. Inténtalo nuevamente.', true);
+                console.error(`Error al ${currentStep}:`, error);
+                const diagnostic = error?.code ? ` Código: ${error.code}.` : '';
+                setVoucherMessage(`Error al ${currentStep}: ${error.message || 'Error desconocido'}.${diagnostic}`, true);
             } finally {
                 button.disabled = false;
                 button.textContent = 'SUBIR COMPROBANTE Y REGISTRAR ORDEN';
