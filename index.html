@@ -3342,11 +3342,11 @@
             button.disabled = true;
             button.textContent = 'SUBIENDO COMPROBANTE...';
             try {
-                const { error: uploadError } = await antasaxSupabase.storage.from('comprobantes').upload(filePath, file, {
+                const { error: uploadError } = await antasaxSupabase.storage.from('payment-proofs').upload(filePath, file, {
                     cacheControl: '3600', upsert: false, contentType: file.type
                 });
                 if (uploadError) throw uploadError;
-                const { data: publicData } = antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
+                const { data: publicData } = antasaxSupabase.storage.from('payment-proofs').getPublicUrl(filePath);
                 const proofUrl = publicData?.publicUrl;
                 if (!proofUrl) throw new Error('No se pudo obtener la URL del comprobante.');
                 const orderId = crypto.randomUUID();
