@@ -156,6 +156,19 @@
         #payment-amount-modal .amount-dialog { animation: popInModal .28s cubic-bezier(.16,1,.3,1) both; }
         #payment-amount-feedback[ data-state="error" ] { color:#fecaca; background:rgba(127,29,29,.28); border:1px solid rgba(248,113,113,.4); }
         #payment-amount-feedback[ data-state="success" ] { color:#a7f3d0; background:rgba(6,95,70,.22); border:1px solid rgba(52,211,153,.4); }
+
+        /* Botón compacto de revendedores y progreso de activación */
+        .reseller-zone-btn { isolation:isolate; }
+        .reseller-zone-progress { z-index:0; pointer-events:none; transition:width 1.25s cubic-bezier(.22,.8,.25,1); }
+        .reseller-zone-btn > span:not(.reseller-zone-progress), .reseller-zone-btn > i { z-index:2; }
+        #reseller-coming-soon-modal.hidden { display: none !important; }
+        #reseller-coming-soon-modal:not(.hidden) { display: flex !important; z-index: 99999 !important; }
+        #reseller-coming-soon-modal { animation: resellerBackdropIn .2s ease-out both; }
+        .reseller-notice-dialog { animation: popInModal .28s cubic-bezier(.16,1,.3,1) both; }
+        @keyframes resellerBackdropIn { from { opacity:0; } to { opacity:1; } }
+        @media (max-width:480px) {
+          .reseller-zone-btn { max-width:340px; height:46px; }
+        }
     </style>
 
     <!-- Ajustes de visibilidad para el widget de soporte Tawk.to -->
@@ -634,6 +647,22 @@
                     </div>
                 </div>
 
+                <!-- Acceso compacto a la futura zona de revendedores -->
+                <div class="mt-4 flex justify-center">
+                    <button type="button" id="reseller-zone-btn" onclick="openResellerNotice()"
+                            class="reseller-zone-btn group relative flex h-[48px] w-full max-w-[390px] items-center gap-3 overflow-hidden rounded-full border border-amber-400/70 bg-[#090b0d] px-3.5 text-left shadow-[0_5px_22px_rgba(212,175,55,.10)] transition-all hover:border-amber-300 hover:shadow-[0_0_18px_rgba(212,175,55,.18)] active:scale-[.985]">
+                        <span class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-400/70 bg-amber-400/10 text-amber-300">
+                            <i class="fa-solid fa-power-off text-sm"></i>
+                        </span>
+                        <span class="relative z-10 min-w-0 flex-1 leading-tight">
+                            <span class="block text-[8px] font-bold uppercase tracking-[.28em] text-amber-300/80">Acceso</span>
+                            <span class="block truncate font-orbitron text-[11px] font-black tracking-wide text-white sm:text-xs">Zona de revendedores</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right relative z-10 mr-1 text-xs text-amber-300/90"></i>
+                        <span id="reseller-zone-progress" class="reseller-zone-progress absolute inset-y-0 left-0 w-0 bg-gradient-to-r from-amber-500/10 via-amber-400/20 to-amber-300/10"></span>
+                    </button>
+                </div>
+
             </div>
         </section>
 
@@ -699,6 +728,38 @@
             </div>
 
         </section>
+
+        <!-- Aviso de próxima apertura de la zona de revendedores -->
+        <div id="reseller-coming-soon-modal" class="hidden fixed inset-0 z-[230] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+             onclick="closeResellerNotice(event)">
+            <div role="dialog" aria-modal="true" aria-labelledby="reseller-notice-title"
+                 onclick="event.stopPropagation()"
+                 class="reseller-notice-dialog relative w-full max-w-sm overflow-hidden rounded-2xl border border-amber-400/50 bg-[#0b0d10] p-6 text-center shadow-[0_20px_70px_rgba(0,0,0,.65)]">
+                <div class="pointer-events-none absolute -right-12 -top-14 h-36 w-36 rounded-full bg-amber-400/10 blur-3xl"></div>
+                <button type="button" onclick="closeResellerNotice()" aria-label="Cerrar aviso"
+                        class="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="relative mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-400/10 text-amber-300">
+                    <i class="fa-solid fa-store text-2xl"></i>
+                </div>
+                <span class="relative text-[9px] font-extrabold uppercase tracking-[.28em] text-amber-300">Antasax Store · Acceso exclusivo</span>
+                <h2 id="reseller-notice-title" class="relative mt-2 font-orbitron text-lg font-black uppercase leading-tight text-white">Zona de revendedores</h2>
+                <p class="relative mt-3 text-sm leading-relaxed text-slate-300">
+                    Estamos preparando un espacio especial para nuestros aliados comerciales.
+                </p>
+                <div class="relative mt-4 rounded-xl border border-amber-400/25 bg-amber-400/[.07] px-4 py-3">
+                    <p class="font-orbitron text-sm font-black tracking-wider text-amber-300">
+                        <i class="fa-solid fa-clock mr-1.5"></i> Activo próximamente
+                    </p>
+                    <p class="mt-1 text-[11px] text-slate-400">Muy pronto podrás conocer los beneficios y acceder a la zona.</p>
+                </div>
+                <button type="button" onclick="closeResellerNotice()"
+                        class="relative mt-5 w-full rounded-xl border border-amber-400/50 bg-gradient-to-r from-amber-500 to-yellow-300 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-[#17130a] transition hover:brightness-110">
+                    Entendido
+                </button>
+            </div>
+        </div>
 
         <!-- VENTANA DE CANJE: el formulario ya no ocupa espacio fijo en la página principal. -->
         <div id="redeem-code-modal" onclick="closeRedeemModal(event)"
@@ -3652,6 +3713,94 @@
     s1.setAttribute('crossorigin','*');
     s0.parentNode.insertBefore(s1,s0);
     })();
+    </script>
+
+
+    <script>
+      (function () {
+        let resellerNoticeTimer = null;
+
+        window.openResellerNotice = function () {
+          const button = document.getElementById('reseller-zone-btn');
+          const progress = document.getElementById('reseller-zone-progress');
+          const modal = document.getElementById('reseller-coming-soon-modal');
+          if (!button || !progress || !modal || button.dataset.loading === 'true') return;
+
+          button.dataset.loading = 'true';
+          button.setAttribute('aria-busy', 'true');
+          button.classList.add('cursor-wait');
+          button.disabled = true;
+
+          // Reinicia el relleno desde cero y completa lentamente en 5 segundos.
+          progress.style.transition = 'none';
+          progress.style.width = '0%';
+          void progress.offsetWidth;
+          progress.style.transition = 'width 5s linear';
+          requestAnimationFrame(function () {
+            progress.style.width = '100%';
+          });
+
+          resellerNoticeTimer = window.setTimeout(function () {
+            // Restablece el botón antes de mostrar el aviso para evitar que quede bloqueado.
+            button.dataset.loading = 'false';
+            button.removeAttribute('aria-busy');
+            button.classList.remove('cursor-wait');
+            button.disabled = false;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.style.display = 'flex';
+            modal.style.zIndex = '99999';
+            document.body.style.overflow = 'hidden';
+          }, 5000);
+        };
+
+        window.closeResellerNotice = function (event) {
+          if (event && event.target && event.currentTarget !== event.target) return;
+          const modal = document.getElementById('reseller-coming-soon-modal');
+          const button = document.getElementById('reseller-zone-btn');
+          const progress = document.getElementById('reseller-zone-progress');
+
+          if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.style.display = 'none';
+          }
+          document.body.style.overflow = '';
+
+          if (button) {
+            button.dataset.loading = 'false';
+            button.removeAttribute('aria-busy');
+            button.classList.remove('cursor-wait');
+            button.disabled = false;
+          }
+          if (progress) {
+            progress.style.transition = 'none';
+            progress.style.width = '0%';
+            void progress.offsetWidth;
+            progress.style.transition = 'width 5s linear';
+          }
+          if (resellerNoticeTimer) {
+            window.clearTimeout(resellerNoticeTimer);
+            resellerNoticeTimer = null;
+          }
+        };
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') window.closeResellerNotice();
+        });
+
+        // Garantiza que el aviso no bloquee la página al cargar o recargar.
+        document.addEventListener('DOMContentLoaded', function () {
+          const modal = document.getElementById('reseller-coming-soon-modal');
+          if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.style.display = 'none';
+          }
+          document.body.style.overflow = '';
+        });
+      })();
     </script>
 
 </body>
