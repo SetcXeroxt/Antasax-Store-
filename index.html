@@ -376,7 +376,7 @@
                     <label for="reseller-username" class="block text-xs font-bold text-orange-200 mb-1">Usuario</label>
                     <div class="relative">
                         <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-400/80 text-xs"></i>
-                        <input type="text" id="reseller-username" autocomplete="username" placeholder="Ej: admin" required
+                        <input type="text" id="reseller-username" autocomplete="username" placeholder="Tu nombre de usuario" required
                                class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
                     </div>
                 </div>
@@ -1751,6 +1751,25 @@
                     Debes colocar al menos la URL de tu página web o tu número de WhatsApp.
                 </p>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="spi-username" class="block text-xs font-bold text-orange-200 mb-1.5">Nombre de usuario *</label>
+                        <input type="text" id="spi-username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" placeholder="Ej: vortex_gamer" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="spi-email" class="block text-xs font-bold text-orange-200 mb-1.5">Correo electrónico *</label>
+                        <input type="email" id="spi-email" required autocomplete="email" placeholder="tucorreo@ejemplo.com" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="spi-password" class="block text-xs font-bold text-orange-200 mb-1.5">Contraseña * (mínimo 8 caracteres)</label>
+                        <input type="password" id="spi-password" required minlength="8" autocomplete="new-password" placeholder="Crea una contraseña segura" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="spi-password-confirm" class="block text-xs font-bold text-orange-200 mb-1.5">Confirmar contraseña *</label>
+                        <input type="password" id="spi-password-confirm" required minlength="8" autocomplete="new-password" placeholder="Repite tu contraseña" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
+                    </div>
+                </div>
+
                 <div>
                     <label for="spi-id-photo" class="block text-xs font-bold text-orange-200 mb-1.5">
                         Foto de tu cédula <span class="text-orange-400">*</span>
@@ -1793,7 +1812,7 @@
                     <button type="submit" id="spi-submit-btn"
                             class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-950/40 transition active:scale-[.98] flex items-center justify-center gap-2">
                         <i class="fa-solid fa-paper-plane"></i>
-                        Enviar registro de Seguridad SPI
+                        Enviar solicitud de revendedor
                     </button>
                     <button type="button" onclick="closeSpiSecurityView()"
                             class="sm:w-auto rounded-xl border border-orange-500/35 bg-slate-900/80 hover:bg-slate-800 px-6 py-3.5 text-xs font-bold text-orange-200 transition">
@@ -4183,11 +4202,10 @@
 
     <script>
       (function () {
-        const RESELLER_USER = 'admin';
-        const RESELLER_PASS = 'admin2213';
         const VISITS_KEY = 'antasax_reseller_visits_v2';
         const VISITS_BASE = 55; // El primer ingreso muestra 56, luego 57, 58...
         const SPI_VERIFIED_KEY = 'antasax_spi_verified_v1';
+        let activeResellerSession = null;
         let memoryVisits = VISITS_BASE;
         let memorySpiVerified = false;
         let spiReturnTarget = 'home';
@@ -4236,12 +4254,7 @@
         }
 
         window.isSpiVerified = function () {
-          if (memorySpiVerified) return true;
-          try {
-            return localStorage.getItem(SPI_VERIFIED_KEY) === 'true';
-          } catch (_) {
-            return memorySpiVerified;
-          }
+          return !!activeResellerSession;
         };
 
         function markSpiVerified() {
@@ -4353,6 +4366,7 @@
         }
 
         function showResellerZoneView(incrementCounter) {
+          if (!activeResellerSession) { window.openResellerNotice(); return; }
           isResellerMode = true;
           document.body.classList.add('reseller-mode');
 
@@ -4466,30 +4480,43 @@
           if (box) box.classList.toggle('hidden');
         };
 
-        window.handleResellerLogin = function (event) {
+        window.handleResellerLogin = async function (event) {
           event.preventDefault();
           const userInput = document.getElementById('reseller-username');
           const passInput = document.getElementById('reseller-password');
           const errorEl = document.getElementById('reseller-login-error');
-          const u = (userInput ? userInput.value : '').trim();
-          const p = (passInput ? passInput.value : '');
-
-          if (u === RESELLER_USER && p === RESELLER_PASS) {
+          const username = (userInput?.value || '').trim().toLowerCase();
+          const password = passInput?.value || '';
+          const submit = event.submitter;
+          if (!username || !password) return;
+          if (submit) { submit.disabled = true; submit.textContent = 'Verificando...'; }
+          try {
+            const { data: emailData, error: lookupError } = await antasaxSupabase.rpc('antasax_email_for_username', { p_username: username });
+            if (lookupError) throw new Error('No se pudo validar el usuario. Revisa la configuración de Supabase.');
+            const email = typeof emailData === 'string' ? emailData : emailData?.email;
+            if (!email) throw new Error('Usuario no encontrado o todavía no autorizado.');
+            const { data, error } = await antasaxSupabase.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            const { data: app, error: appError } = await antasaxSupabase.from('reseller_applications').select('status,username').eq('user_id', data.user.id).maybeSingle();
+            if (appError) throw appError;
+            if (!app || app.status !== 'approved') {
+              await antasaxSupabase.auth.signOut();
+              throw new Error(app?.status === 'rejected' ? 'Tu solicitud fue rechazada. Comunícate con soporte.' : 'Tu solicitud todavía está pendiente de aprobación.');
+            }
+            activeResellerSession = data.user;
             window.closeResellerLoginModal();
             showResellerZoneView(true);
-            if (typeof showToast === 'function') {
-              showToast('Bienvenido a la Zona de Revendedores.');
-            }
-          } else {
-            if (errorEl) {
-              errorEl.textContent = 'Usuario o contraseña incorrectos. Verifica tus datos o pulsa "¿Olvidaste tu contraseña?".';
-              errorEl.classList.remove('hidden');
-            }
-            if (passInput) passInput.focus();
+            if (typeof showToast === 'function') showToast('Bienvenido, @' + (app.username || username) + '.');
+          } catch (err) {
+            if (errorEl) { errorEl.textContent = err.message || 'No se pudo iniciar sesión.'; errorEl.classList.remove('hidden'); }
+          } finally {
+            if (submit) { submit.disabled = false; submit.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Entrar a la Zona de Revendedores'; }
           }
         };
 
-        window.exitResellerZone = function () {
+        window.exitResellerZone = async function () {
+          try { await antasaxSupabase.auth.signOut(); } catch (_) {}
+          activeResellerSession = null;
           isResellerMode = false;
           document.body.classList.remove('reseller-mode');
           showHomeView();
@@ -4588,100 +4615,52 @@
 
         window.submitSpiRegistration = async function (event) {
           event.preventDefault();
-          const fullName = (document.getElementById('spi-full-name')?.value || '').trim();
-          const rifCedula = (document.getElementById('spi-rif-cedula')?.value || '').trim();
-          const websiteUrl = (document.getElementById('spi-website-url')?.value || '').trim();
-          const whatsapp = (document.getElementById('spi-whatsapp')?.value || '').trim();
-          const extraNotes = (document.getElementById('spi-extra-notes')?.value || '').trim();
-          const photoInput = document.getElementById('spi-id-photo');
-          const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
-          const submitBtn = document.getElementById('spi-submit-btn');
-
-          if (!fullName) {
-            setSpiFeedback('Por favor ingresa tu nombre completo o nombre de tienda.', true);
-            return;
-          }
-          if (!rifCedula) {
-            setSpiFeedback('Por favor ingresa tu RIF o cédula de identidad.', true);
-            return;
-          }
-          if (!websiteUrl && !whatsapp) {
-            setSpiFeedback('Debes indicar al menos la URL de tu página web o tu número de WhatsApp.', true);
-            return;
-          }
-          if (!photoFile) {
-            setSpiFeedback('Debes subir una foto de tu cédula para completar Seguridad SPI.', true);
-            return;
-          }
-          if (photoFile.size > 5 * 1024 * 1024) {
-            setSpiFeedback('La foto de la cédula no debe superar los 5 MB.', true);
-            return;
-          }
-
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitud...';
-          }
-
+          const val = id => (document.getElementById(id)?.value || '').trim();
+          const fullName=val('spi-full-name'), rifCedula=val('spi-rif-cedula'), websiteUrl=val('spi-website-url'), whatsapp=val('spi-whatsapp'), extraNotes=val('spi-extra-notes');
+          const username=val('spi-username').toLowerCase(), email=val('spi-email').toLowerCase();
+          const password=document.getElementById('spi-password')?.value || '', confirmPassword=document.getElementById('spi-password-confirm')?.value || '';
+          const photoFile=document.getElementById('spi-id-photo')?.files?.[0];
+          const submitBtn=document.getElementById('spi-submit-btn');
+          if (!fullName || !rifCedula || !username || !email || !password || !confirmPassword) return setSpiFeedback('Completa todos los campos obligatorios.', true);
+          if (!/^[a-z0-9_.-]{3,24}$/.test(username)) return setSpiFeedback('El usuario debe tener entre 3 y 24 caracteres: letras, números, punto, guion o guion bajo.', true);
+          if (password.length < 8) return setSpiFeedback('La contraseña debe tener al menos 8 caracteres.', true);
+          if (password !== confirmPassword) return setSpiFeedback('Las contraseñas no coinciden.', true);
+          if (!websiteUrl && !whatsapp) return setSpiFeedback('Debes indicar al menos tu página web o WhatsApp.', true);
+          if (!photoFile) return setSpiFeedback('Debes subir una foto de tu cédula.', true);
+          if (photoFile.size > 5*1024*1024) return setSpiFeedback('La foto no debe superar los 5 MB.', true);
+          if (submitBtn) { submitBtn.disabled=true; submitBtn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitud...'; }
+          let createdUserId = null;
           try {
-            const safeExt = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-            const filePath = `spi/${Date.now()}-${crypto.randomUUID()}.${safeExt}`;
-
-            const { error: uploadError } = await antasaxSupabase.storage.from('comprobantes').upload(filePath, photoFile, {
-              cacheControl: '3600',
-              upsert: false,
-              contentType: photoFile.type || 'image/jpeg'
-            });
+            const { data: signup, error: signupError } = await antasaxSupabase.auth.signUp({ email, password, options: { data: { username, full_name: fullName, account_type: 'reseller' } } });
+            if (signupError) throw signupError;
+            if (!signup.user) throw new Error('Supabase no devolvió el usuario creado.');
+            if (!signup.session) throw new Error('La confirmación de correo está activada en Supabase. Para este flujo, desactiva Confirm email en Authentication > Providers > Email y vuelve a registrarte.');
+            createdUserId = signup.user.id;
+            const safeExt=(photoFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+            const filePath=`spi/${createdUserId}/${Date.now()}-${crypto.randomUUID()}.${safeExt}`;
+            const { error: uploadError } = await antasaxSupabase.storage.from('comprobantes').upload(filePath, photoFile, { cacheControl:'3600', upsert:false, contentType:photoFile.type||'image/jpeg' });
             if (uploadError) throw uploadError;
-
-            const { data: publicData } = antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
-            const photoUrl = publicData?.publicUrl || '';
-            if (!photoUrl) throw new Error('No se pudo obtener la URL de la foto de la cédula.');
-
-            const orderId = crypto.randomUUID();
-            const details = {
-              tipo_solicitud: 'Seguridad SPI (Seguridad por Identidad)',
-              player_id: rifCedula,
-              rif_cedula: rifCedula,
-              sitio_web: websiteUrl || 'No indicado',
-              whatsapp: whatsapp || 'No indicado',
-              notas_adicionales: extraNotes || 'Sin notas adicionales',
-              foto_cedula_url: photoUrl
-            };
-
-            const { error: insertError } = await antasaxSupabase.from('orders').insert([{
-              id: orderId,
-              customer_name: fullName,
-              customer_phone: whatsapp || websiteUrl,
-              product: 'Seguridad SPI (Revendedor)',
-              package: 'Solicitud de Registro Revendedor',
-              amount: 0,
-              payment_method: 'Seguridad SPI',
-              payment_reference: rifCedula,
-              proof_url: photoUrl,
-              details,
-              status: 'Pendiente'
-            }]);
+            const { data: publicData }=antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
+            const photoUrl=publicData?.publicUrl||'';
+            const { error: insertError }=await antasaxSupabase.from('reseller_applications').insert([{ user_id:createdUserId, username, email, full_name:fullName, rif_cedula:rifCedula, website_url:websiteUrl||null, whatsapp:whatsapp||null, id_photo_url:photoUrl, notes:extraNotes||null, status:'pending' }]);
             if (insertError) throw insertError;
-
-            markSpiVerified();
-            setSpiFeedback('¡Verificación Seguridad SPI completada! Ya tienes acceso permanente a todos los juegos y tu solicitud fue enviada al panel de pedidos.', false);
+            // La cuenta recién creada NO obtiene acceso a la zona hasta que
+            // el administrador cambie reseller_applications.status a 'approved'.
+            try { await antasaxSupabase.auth.signOut(); } catch (_) {}
+            activeResellerSession = null;
+            isResellerMode = false;
+            document.body.classList.remove('reseller-mode');
+            const enterGamesBtn = document.getElementById('spi-enter-games-btn');
+            if (enterGamesBtn) enterGamesBtn.classList.add('hidden');
+            setSpiFeedback('¡Solicitud enviada correctamente! Tu registro está PENDIENTE DE APROBACIÓN. No entrarás automáticamente a la Zona de Revendedores. Debes esperar a que el equipo de Antasax Store revise y acepte tu solicitud. Cuando sea aprobada, podrás iniciar sesión con tu usuario y contraseña.', false);
             document.getElementById('spi-registration-form')?.reset();
             window.clearSpiPhoto();
-            const enterBtn = document.getElementById('spi-enter-games-btn');
-            if (enterBtn) enterBtn.classList.remove('hidden');
-            if (typeof showToast === 'function') {
-              showToast('Seguridad SPI verificada. Juegos desbloqueados.');
-            }
-          } catch (err) {
-            console.error('Error Seguridad SPI:', err);
-            setSpiFeedback('No se pudo enviar el registro: ' + (err?.message || 'Error de conexión con Supabase.'), true);
-          } finally {
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar registro de Seguridad SPI';
-            }
-          }
+          } catch(err) {
+            console.error('Error solicitud revendedor:',err);
+            if (createdUserId) console.warn('Se creó un usuario Auth pero la solicitud no terminó. Revisa Supabase Auth antes de volver a registrarlo.', createdUserId);
+            const msg = err?.code === '23505' ? 'Ese nombre de usuario o correo ya está registrado.' : (err?.message || 'Error de conexión con Supabase.');
+            setSpiFeedback('No se pudo enviar la solicitud: '+msg,true);
+          } finally { if(submitBtn){submitBtn.disabled=false;submitBtn.innerHTML='<i class="fa-solid fa-paper-plane"></i> Enviar solicitud de revendedor';} }
         };
 
         document.addEventListener('keydown', function (event) {
