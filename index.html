@@ -4470,22 +4470,46 @@ El número de WhatsApp es obligatorio. La URL de tu página web es opcional.
           if (!username || !password) return;
           if (submit) { submit.disabled = true; submit.textContent = 'Verificando...'; }
           try {
-            const { data: emailData, error: lookupError } = await antasaxSupabase.rpc('antasax_email_for_username', { p_username: username });
-            if (lookupError) throw new Error('No se pudo validar el usuario. Revisa la configuración de Supabase.');
-            const email = typeof emailData === 'string' ? emailData : emailData?.email;
-            if (!email) throw new Error('Usuario no encontrado o todavía no autorizado.');
+            // La cuenta admin se autentica con Supabase Auth. Su rol debe estar
+            // asignado en app_metadata desde un entorno confiable (nunca desde el navegador).
+            const adminEmail = 'antasaxstore@gmail.com';
+            let email;
+            if (username === 'admin') {
+              email = adminEmail;
+            } else {
+              const { data: emailData, error: lookupError } = await antasaxSupabase.rpc('antasax_email_for_username', { p_username: username });
+              if (lookupError) throw new Error('No se pudo validar el usuario. Revisa la configuración de Supabase.');
+              email = typeof emailData === 'string' ? emailData : emailData?.email;
+              if (!email) throw new Error('Usuario no encontrado o todavía no autorizado.');
+            }
+
             const { data, error } = await antasaxSupabase.auth.signInWithPassword({ email, password });
             if (error) throw error;
-            const { data: app, error: appError } = await antasaxSupabase.from('reseller_applications').select('status,username').eq('user_id', data.user.id).maybeSingle();
-            if (appError) throw appError;
-            if (!app || app.status !== 'approved') {
+
+            // Solo un claim firmado por Supabase en app_metadata concede el rol admin.
+            // user_metadata NO se usa porque el propio usuario puede modificarlo.
+            const isAdmin = data.user?.app_metadata?.role === 'admin';
+            if (username === 'admin' && !isAdmin) {
               await antasaxSupabase.auth.signOut();
-              throw new Error(app?.status === 'rejected' ? 'Tu solicitud fue rechazada. Comunícate con soporte.' : 'Tu solicitud todavía está pendiente de aprobación.');
+              throw new Error('La cuenta admin todavía no tiene el rol administrativo configurado en Supabase.');
             }
+
+            let resellerApp = null;
+            if (!isAdmin) {
+              const { data: app, error: appError } = await antasaxSupabase.from('reseller_applications').select('status,username').eq('user_id', data.user.id).maybeSingle();
+              if (appError) throw appError;
+              resellerApp = app;
+              if (!resellerApp || resellerApp.status !== 'approved') {
+                await antasaxSupabase.auth.signOut();
+                throw new Error(resellerApp?.status === 'rejected' ? 'Tu solicitud fue rechazada. Comunícate con soporte.' : 'Tu solicitud todavía está pendiente de aprobación.');
+              }
+            }
+
+            window.isAntasaxAdmin = isAdmin;
             activeResellerSession = data.user;
             window.closeResellerLoginModal();
             showResellerZoneView(true);
-            if (typeof showToast === 'function') showToast('Bienvenido, @' + (app.username || username) + '.');
+            if (typeof showToast === 'function') showToast(isAdmin ? 'Acceso de administrador reconocido.' : 'Bienvenido, @' + (resellerApp?.username || username) + '.');
           } catch (err) {
             if (errorEl) { errorEl.textContent = err.message || 'No se pudo iniciar sesión.'; errorEl.classList.remove('hidden'); }
           } finally {
@@ -4496,6 +4520,7 @@ El número de WhatsApp es obligatorio. La URL de tu página web es opcional.
         window.exitResellerZone = async function () {
           try { await antasaxSupabase.auth.signOut(); } catch (_) {}
           activeResellerSession = null;
+          window.isAntasaxAdmin = false;
           isResellerMode = false;
           document.body.classList.remove('reseller-mode');
           showHomeView();
@@ -4606,6 +4631,7 @@ El número de WhatsApp es obligatorio. La URL de tu página web es opcional.
           if (!fullName || !rifCedula || !username || !password || !confirmPassword) return setSpiFeedback('Completa todos los campos obligatorios.', true);
           if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setSpiFeedback('Introduce un correo electrónico válido o deja el campo vacío.', true);
           if (!/^[a-z0-9_.-]{3,24}$/.test(username)) return setSpiFeedback('El usuario debe tener entre 3 y 24 caracteres: letras, números, punto, guion o guion bajo.', true);
+          if (username === 'admin') return setSpiFeedback('Ese nombre de usuario está reservado. Elige otro.', true);
           if (password.length < 8) return setSpiFeedback('La contraseña debe tener al menos 8 caracteres.', true);
           if (password !== confirmPassword) return setSpiFeedback('Las contraseñas no coinciden.', true);
           if (!whatsapp) return setSpiFeedback('Debes indicar tu número de WhatsApp para enviar la solicitud.', true);
