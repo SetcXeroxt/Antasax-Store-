@@ -1732,15 +1732,15 @@
 
                     <div>
                         <label for="spi-whatsapp" class="block text-xs font-bold text-orange-200 mb-1.5">
-                            Número de WhatsApp
+                            Número de WhatsApp <span class="text-orange-400">*</span>
                         </label>
-                        <input type="tel" id="spi-whatsapp" placeholder="Ej: 0412-1234567"
+                        <input type="tel" id="spi-whatsapp" required autocomplete="tel" placeholder="Ej: 0412-1234567"
                                class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
                     </div>
                 </div>
                 <p class="text-[11px] text-orange-200/70 -mt-2">
                     <i class="fa-solid fa-circle-info text-orange-400 mr-1"></i>
-                    Debes colocar al menos la URL de tu página web o tu número de WhatsApp.
+El número de WhatsApp es obligatorio. La URL de tu página web es opcional.
                 </p>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -4608,7 +4608,8 @@
           if (!/^[a-z0-9_.-]{3,24}$/.test(username)) return setSpiFeedback('El usuario debe tener entre 3 y 24 caracteres: letras, números, punto, guion o guion bajo.', true);
           if (password.length < 8) return setSpiFeedback('La contraseña debe tener al menos 8 caracteres.', true);
           if (password !== confirmPassword) return setSpiFeedback('Las contraseñas no coinciden.', true);
-          if (!websiteUrl && !whatsapp) return setSpiFeedback('Debes indicar al menos tu página web o WhatsApp.', true);
+          if (!whatsapp) return setSpiFeedback('Debes indicar tu número de WhatsApp para enviar la solicitud.', true);
+          if (!/^[+0-9()\s.-]{7,20}$/.test(whatsapp)) return setSpiFeedback('Introduce un número de WhatsApp válido.', true);
           if (!photoFile) return setSpiFeedback('Debes subir una foto de tu cédula.', true);
           if (!await isAllowedImageFile(photoFile)) return setSpiFeedback('La foto debe ser una imagen JPG, PNG o WEBP válida y no superar 5 MB.', true);
           if (submitBtn) { submitBtn.disabled=true; submitBtn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitud...'; }
