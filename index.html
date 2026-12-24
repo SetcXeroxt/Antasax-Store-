@@ -1609,9 +1609,9 @@
                     </button>
 
                     <div class="inline-flex items-center gap-2.5 self-start sm:self-auto px-4 py-2 rounded-full border border-orange-400/50 bg-orange-500/15 text-orange-200 shadow-lg shadow-orange-950/30">
-                        <i class="fa-solid fa-chart-line text-orange-400"></i>
-                        <span class="text-xs font-bold uppercase tracking-wider">Paquetes vendidos a revendedores</span>
-                        <span id="reseller-visit-counter" class="font-orbitron text-sm font-black text-orange-300">0</span>
+                        <i class="fa-solid fa-box-open text-orange-400"></i>
+                        <span class="text-xs font-bold uppercase tracking-wider">Paquetes vendidos a revendedores:</span>
+                        <span id="reseller-packages-sold" class="font-orbitron text-sm font-black text-orange-300">+500</span>
                     </div>
                 </div>
 
@@ -4165,87 +4165,54 @@
       (function () {
         const RESELLER_USER = 'admin';
         const RESELLER_PASS = 'admin2213';
-        // Contador global de accesos a la Zona de Revendedores (Supabase).
-        // El valor en memoria solo se usa como fallback si la conexión falla.
-        const RESELLER_COUNTER_ROW_ID = 1;
-        let resellerCounterLastKnown = null;
-        let resellerCounterChannel = null;
-        let resellerCounterRealtimeStarted = false;
-        let resellerCounterIncrementInFlight = false;
+        const VISITS_KEY = 'antasax_reseller_visits_v2';
+        const VISITS_BASE = 55; // El primer ingreso muestra 56, luego 57, 58...
+        const SPI_VERIFIED_KEY = 'antasax_spi_verified_v1';
+        let memoryVisits = VISITS_BASE;
+        let memorySpiVerified = false;
+        let spiReturnTarget = 'home';
+        let resellerLoadTimer = null;
 
-        function renderResellerGlobalCounter(value) {
-          const counterEl = document.getElementById('reseller-visit-counter');
-          if (!counterEl) return;
-          if (Number.isFinite(Number(value))) {
-            resellerCounterLastKnown = Number(value);
-            counterEl.textContent = String(resellerCounterLastKnown);
-          } else {
-            counterEl.textContent = resellerCounterLastKnown === null ? '—' : String(resellerCounterLastKnown);
-          }
+        function readVisitFromWindowName() {
+          try {
+            const raw = window.name || '';
+            const m = raw.match(/antasax_visits=(\d+)/);
+            if (m) {
+              const val = parseInt(m[1], 10);
+              if (Number.isFinite(val) && val >= VISITS_BASE) return val;
+            }
+          } catch (_) {}
+          return VISITS_BASE;
         }
 
-        async function refreshResellerGlobalCounter() {
+        function writeVisitToWindowName(val) {
           try {
-            const { data, error } = await antasaxSupabase
-              .from('antasax_reseller_counter')
-              .select('visits')
-              .eq('id', RESELLER_COUNTER_ROW_ID)
-              .single();
-            if (error) throw error;
-            if (data) renderResellerGlobalCounter(data.visits);
-          } catch (error) {
-            console.warn('[Antasax] No se pudo leer el contador global:', error);
-            renderResellerGlobalCounter(resellerCounterLastKnown);
-          }
+            const raw = (window.name || '').replace(/\|?antasax_visits=\d+/g, '');
+            window.name = (raw ? raw + '|' : '') + 'antasax_visits=' + val;
+          } catch (_) {}
         }
 
-        function startResellerCounterRealtime() {
-          if (resellerCounterRealtimeStarted) return;
-          resellerCounterRealtimeStarted = true;
+        function getResellerVisits() {
+          let best = Math.max(VISITS_BASE, memoryVisits, readVisitFromWindowName());
           try {
-            resellerCounterChannel = antasaxSupabase
-              .channel('antasax-reseller-counter-live')
-              .on('postgres_changes', {
-                event: '*',
-                schema: 'public',
-                table: 'antasax_reseller_counter',
-                filter: 'id=eq.1'
-              }, function (payload) {
-                const row = payload.new || payload.old;
-                if (row && Number.isFinite(Number(row.visits))) {
-                  renderResellerGlobalCounter(row.visits);
-                }
-              })
-              .subscribe(function (status) {
-                if (status === 'SUBSCRIBED') refreshResellerGlobalCounter();
-                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-                  console.warn('[Antasax] Realtime del contador no disponible:', status);
-                  renderResellerGlobalCounter(resellerCounterLastKnown);
-                }
-              });
-          } catch (error) {
-            console.warn('[Antasax] No se pudo iniciar Realtime:', error);
-            renderResellerGlobalCounter(resellerCounterLastKnown);
-          }
+            const ls = parseInt(localStorage.getItem(VISITS_KEY) || '0', 10);
+            if (Number.isFinite(ls) && ls > best) best = ls;
+          } catch (_) {}
+          try {
+            const ss = parseInt(sessionStorage.getItem(VISITS_KEY) || '0', 10);
+            if (Number.isFinite(ss) && ss > best) best = ss;
+          } catch (_) {}
+          memoryVisits = best;
+          return best;
         }
 
-        async function incrementResellerGlobalCounter() {
-          if (resellerCounterIncrementInFlight) return;
-          resellerCounterIncrementInFlight = true;
-          startResellerCounterRealtime();
-          try {
-            const { data, error } = await antasaxSupabase.rpc('increment_antasax_reseller_counter');
-            if (error) throw error;
-            // La función RPC devuelve el total actualizado.
-            const value = Array.isArray(data) ? data[0] : data;
-            if (Number.isFinite(Number(value))) renderResellerGlobalCounter(value);
-            else await refreshResellerGlobalCounter();
-          } catch (error) {
-            console.warn('[Antasax] No se pudo incrementar el contador global:', error);
-            await refreshResellerGlobalCounter();
-          } finally {
-            resellerCounterIncrementInFlight = false;
-          }
+        function incrementResellerVisits() {
+          const next = getResellerVisits() + 1;
+          memoryVisits = next;
+          try { localStorage.setItem(VISITS_KEY, String(next)); } catch (_) {}
+          try { sessionStorage.setItem(VISITS_KEY, String(next)); } catch (_) {}
+          writeVisitToWindowName(next);
+          return next;
         }
 
         window.isSpiVerified = function () {
@@ -4381,9 +4348,9 @@
           if (spiView) spiView.classList.add('hidden');
           if (resellerView) resellerView.classList.remove('hidden');
 
-          startResellerCounterRealtime();
-          if (incrementCounter) incrementResellerGlobalCounter();
-          else refreshResellerGlobalCounter();
+          const visits = incrementCounter ? incrementResellerVisits() : getResellerVisits();
+          const counterEl = document.getElementById('reseller-visit-counter');
+          if (counterEl) counterEl.textContent = String(visits);
 
           updateSpiStatusUI();
           renderResellerGamesGrid();
