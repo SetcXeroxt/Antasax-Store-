@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>if (location.protocol === 'http:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') location.replace('https:' + location.href.slice(5));</script>
     <title>Antasax Store | Recargas digitales en Venezuela</title>
     <meta name="description" content="Recargas de juegos, apps y wallets digitales en Venezuela. Free Fire, Roblox, Discord, Zinli y Binance. Pago Móvil en bolívares.">
 
@@ -623,15 +624,6 @@
                             class="w-full bg-gradient-to-r from-[#00ffcc] via-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-950/40 transition-all transform hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2">
                         <span>Entrar a mi cuenta</span>
                     </button>
-
-                    <!-- Acceso rápido con cuenta demo local -->
-                    <div class="pt-3 border-t border-slate-800/80 flex flex-col items-center justify-center gap-2.5 text-[11px] text-slate-400 text-center">
-                        <span>¿Solo quieres probar el panel rápido?</span>
-                        <button type="button" onclick="useDemoAccount()"
-                                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-purple-600 text-slate-200 hover:text-white font-bold border border-slate-700 hover:border-purple-500 transition-all flex items-center justify-center gap-1.5">
-                            <span>Usar cuenta demo local</span>
-                        </button>
-                    </div>
 
                     <!-- =============================================================== -->
                     <!-- IMPORTACIÓN DE CUENTA DESDE OTRO DISPOSITIVO (EXACTO A IMAGEN)  -->
@@ -1740,7 +1732,7 @@
 
                     <div>
                         <label for="spi-whatsapp" class="block text-xs font-bold text-orange-200 mb-1.5">
-                            Número de WhatsApp <span class="text-slate-400 font-normal">(si atiendes por WhatsApp)</span>
+                            Número de WhatsApp
                         </label>
                         <input type="tel" id="spi-whatsapp" placeholder="Ej: 0412-1234567"
                                class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
@@ -1757,8 +1749,8 @@
                         <input type="text" id="spi-username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" placeholder="Ej: vortex_gamer" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
                     </div>
                     <div>
-                        <label for="spi-email" class="block text-xs font-bold text-orange-200 mb-1.5">Correo electrónico *</label>
-                        <input type="email" id="spi-email" required autocomplete="email" placeholder="tucorreo@ejemplo.com" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
+                        <label for="spi-email" class="block text-xs font-bold text-orange-200 mb-1.5">Correo electrónico (opcional)</label>
+                        <input type="email" id="spi-email" autocomplete="email" placeholder="tucorreo@ejemplo.com" class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none">
                     </div>
                     <div>
                         <label for="spi-password" class="block text-xs font-bold text-orange-200 mb-1.5">Contraseña * (mínimo 8 caracteres)</label>
@@ -2167,7 +2159,11 @@
             toast.className = isError
                 ? 'fixed bottom-5 right-5 bg-rose-600 text-white font-bold text-xs px-4 py-3 rounded-xl shadow-2xl z-[120] transition-all transform duration-300 flex items-center gap-2'
                 : 'fixed bottom-5 right-5 bg-[#00ffcc] text-black font-bold text-xs px-4 py-3 rounded-xl shadow-2xl z-[120] transition-all transform duration-300 flex items-center gap-2';
-            toast.innerHTML = `<i class="fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i> <span>${message}</span>`;
+            const icon = document.createElement('i');
+            icon.className = `fa-solid ${isError ? 'fa-circle-exclamation' : 'fa-circle-check'}`;
+            const text = document.createElement('span');
+            text.textContent = String(message ?? '');
+            toast.append(icon, text);
             document.body.appendChild(toast);
             setTimeout(() => {
                 toast.classList.add('opacity-0');
@@ -2712,7 +2708,11 @@
             feedback.className = isError
                 ? "mb-4 text-xs font-medium px-4 py-3 rounded-xl flex items-center gap-2 bg-rose-500/15 border border-rose-500/40 text-rose-200"
                 : "mb-4 text-xs font-medium px-4 py-3 rounded-xl flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/40 text-emerald-200";
-            feedback.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}"></i> <span>${msg}</span>`;
+            const icon = document.createElement('i');
+            icon.className = `fa-solid ${isError ? 'fa-triangle-exclamation text-rose-400' : 'fa-circle-check text-emerald-400'}`;
+            const text = document.createElement('span');
+            text.textContent = String(msg ?? '');
+            feedback.replaceChildren(icon, text);
         }
 
         async function handleRegisterSubmit(event) {
@@ -2816,38 +2816,6 @@
             }
         }
 
-        async function useDemoAccount() {
-            const demoUsername = 'jugador_demo';
-            const demoEmail = 'demo@antasax.local';
-            const demoPass = 'Antasax2026!';
-            const users = getAllInternalUsers();
-            let demoUser = users.find(u => normalizeIdentifier(u.username) === demoUsername);
-
-            if (!demoUser) {
-                const passwordHash = await hashPassword(demoPass);
-                demoUser = {
-                    id: 'usr_demo_antasax',
-                    fullName: 'Jugador Demo Antasax',
-                    gamerTag: 'DemoGamerVE',
-                    username: demoUsername,
-                    email: demoEmail,
-                    passwordHash,
-                    phone: '0412-3869882',
-                    freeFireId: '248910345',
-                    robloxUser: 'DemoRobloxPlayer',
-                    bloodStrikeId: '774102938',
-                    createdAt: new Date().toISOString()
-                };
-                users.push(demoUser);
-                saveAllInternalUsers(users);
-            }
-
-            setCurrentSession(demoUser.id);
-            syncAuthUI();
-            hideVoucherBlockedNotice();
-            forceCloseAuthModal();
-            showToast(`Conectado a cuenta demo local (${demoUser.gamerTag})`);
-        }
 
         function logoutCurrentUser() {
             clearCurrentSession();
@@ -3854,6 +3822,17 @@
             el.className = 'rounded-xl border px-3 py-3 text-xs ' + (isError ? 'border-rose-500/40 bg-rose-950/40 text-rose-200' : 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200');
         }
 
+        // Comprobación cliente adicional: MIME, tamaño y firma binaria real.
+        // La validación definitiva también debe repetirse en servidor/Storage.
+        async function isAllowedImageFile(file) {
+            if (!file || file.size <= 0 || file.size > 5 * 1024 * 1024) return false;
+            const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+            const isJpeg = bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF;
+            const isPng = bytes.length >= 8 && [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A].every((v,i) => bytes[i] === v);
+            const isWebp = bytes.length >= 12 && String.fromCharCode(...bytes.slice(0,4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8,12)) === 'WEBP';
+            return (file.type === 'image/jpeg' && isJpeg) || (file.type === 'image/png' && isPng) || (file.type === 'image/webp' && isWebp);
+        }
+
         document.getElementById('internal-voucher-form').addEventListener('submit', async function(event) {
             event.preventDefault();
             const button = document.getElementById('voucher-submit-button');
@@ -3866,8 +3845,8 @@
             if (!file || !customerName || !customerPhone || !reference) {
                 setVoucherMessage('Completa todos los campos obligatorios y adjunta el comprobante.', true); return;
             }
-            if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-                setVoucherMessage('El comprobante debe ser JPG, PNG o WEBP y no superar 5 MB.', true); return;
+            if (!await isAllowedImageFile(file)) {
+                setVoucherMessage('El comprobante debe ser una imagen JPG, PNG o WEBP válida y no superar 5 MB.', true); return;
             }
             const activeUser = getActiveUser();
             const details = { customer_account: activeUser?.username || null };
@@ -4618,20 +4597,24 @@
           const val = id => (document.getElementById(id)?.value || '').trim();
           const fullName=val('spi-full-name'), rifCedula=val('spi-rif-cedula'), websiteUrl=val('spi-website-url'), whatsapp=val('spi-whatsapp'), extraNotes=val('spi-extra-notes');
           const username=val('spi-username').toLowerCase(), email=val('spi-email').toLowerCase();
+          // Supabase Auth requiere un email. Si el solicitante no proporciona uno,
+          // se genera un identificador interno no destinado a recibir correos.
+          const authEmail = email || `${username}.${crypto.randomUUID()}@no-email.antasax.store`;
           const password=document.getElementById('spi-password')?.value || '', confirmPassword=document.getElementById('spi-password-confirm')?.value || '';
           const photoFile=document.getElementById('spi-id-photo')?.files?.[0];
           const submitBtn=document.getElementById('spi-submit-btn');
-          if (!fullName || !rifCedula || !username || !email || !password || !confirmPassword) return setSpiFeedback('Completa todos los campos obligatorios.', true);
+          if (!fullName || !rifCedula || !username || !password || !confirmPassword) return setSpiFeedback('Completa todos los campos obligatorios.', true);
+          if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setSpiFeedback('Introduce un correo electrónico válido o deja el campo vacío.', true);
           if (!/^[a-z0-9_.-]{3,24}$/.test(username)) return setSpiFeedback('El usuario debe tener entre 3 y 24 caracteres: letras, números, punto, guion o guion bajo.', true);
           if (password.length < 8) return setSpiFeedback('La contraseña debe tener al menos 8 caracteres.', true);
           if (password !== confirmPassword) return setSpiFeedback('Las contraseñas no coinciden.', true);
           if (!websiteUrl && !whatsapp) return setSpiFeedback('Debes indicar al menos tu página web o WhatsApp.', true);
           if (!photoFile) return setSpiFeedback('Debes subir una foto de tu cédula.', true);
-          if (photoFile.size > 5*1024*1024) return setSpiFeedback('La foto no debe superar los 5 MB.', true);
+          if (!await isAllowedImageFile(photoFile)) return setSpiFeedback('La foto debe ser una imagen JPG, PNG o WEBP válida y no superar 5 MB.', true);
           if (submitBtn) { submitBtn.disabled=true; submitBtn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitud...'; }
           let createdUserId = null;
           try {
-            const { data: signup, error: signupError } = await antasaxSupabase.auth.signUp({ email, password, options: { data: { username, full_name: fullName, account_type: 'reseller' } } });
+            const { data: signup, error: signupError } = await antasaxSupabase.auth.signUp({ email: authEmail, password, options: { data: { username, full_name: fullName, account_type: 'reseller' } } });
             if (signupError) throw signupError;
             if (!signup.user) throw new Error('Supabase no devolvió el usuario creado.');
             if (!signup.session) throw new Error('La confirmación de correo está activada en Supabase. Para este flujo, desactiva Confirm email en Authentication > Providers > Email y vuelve a registrarte.');
@@ -4642,7 +4625,7 @@
             if (uploadError) throw uploadError;
             const { data: publicData }=antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
             const photoUrl=publicData?.publicUrl||'';
-            const { error: insertError }=await antasaxSupabase.from('reseller_applications').insert([{ user_id:createdUserId, username, email, full_name:fullName, rif_cedula:rifCedula, website_url:websiteUrl||null, whatsapp:whatsapp||null, id_photo_url:photoUrl, notes:extraNotes||null, status:'pending' }]);
+            const { error: insertError }=await antasaxSupabase.from('reseller_applications').insert([{ user_id:createdUserId, username, email:authEmail, full_name:fullName, rif_cedula:rifCedula, website_url:websiteUrl||null, whatsapp:whatsapp||null, id_photo_url:photoUrl, notes:extraNotes||null, status:'pending' }]);
             if (insertError) throw insertError;
             // La cuenta recién creada NO obtiene acceso a la zona hasta que
             // el administrador cambie reseller_applications.status a 'approved'.
