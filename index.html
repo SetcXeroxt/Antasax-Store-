@@ -170,6 +170,88 @@
         @media (max-width:480px) {
           .reseller-zone-btn { max-width:340px; height:46px; }
         }
+
+        /* =============================================================== */
+        /* ESTILOS MODO REVENDEDOR (TODO NARANJA) Y SEGURIDAD SPI          */
+        /* =============================================================== */
+        #reseller-login-modal.hidden { display: none !important; }
+        #reseller-login-modal:not(.hidden) { display: flex !important; z-index: 99999 !important; }
+        #reseller-login-modal { animation: resellerBackdropIn .2s ease-out both; z-index: 99999 !important; }
+        #spi-required-modal.hidden { display: none !important; }
+        #spi-required-modal:not(.hidden) { display: flex !important; z-index: 99999 !important; }
+        #spi-required-modal { animation: resellerBackdropIn .2s ease-out both; z-index: 99999 !important; }
+
+        body.reseller-mode .glow-neon {
+            box-shadow: 0 0 22px -3px rgba(249, 115, 22, 0.45) !important;
+        }
+        body.reseller-mode .text-glow-neon {
+            text-shadow: 0 0 12px rgba(249, 115, 22, 0.55) !important;
+        }
+        body.reseller-mode .border-glow:hover {
+            border-color: #f97316 !important;
+            box-shadow: 0 0 16px rgba(249, 115, 22, 0.35) !important;
+        }
+        body.reseller-mode #game-view .text-\[\#00ffcc\],
+        body.reseller-mode #game-view .hover\:text-\[\#00ffcc\]:hover {
+            color: #fb923c !important;
+        }
+        body.reseller-mode #game-view .bg-\[\#00ffcc\] {
+            background-color: #f97316 !important;
+        }
+        body.reseller-mode #game-view .border-\[\#00ffcc\],
+        body.reseller-mode #game-view .hover\:border-\[\#00ffcc\]:hover {
+            border-color: #f97316 !important;
+        }
+        body.reseller-mode #game-view .bg-\[\#00ffcc\]\/10 {
+            background-color: rgba(249, 115, 22, 0.12) !important;
+        }
+        body.reseller-mode #game-view .border-\[\#00ffcc\]\/30,
+        body.reseller-mode #game-view .border-\[\#00ffcc\]\/40 {
+            border-color: rgba(249, 115, 22, 0.45) !important;
+        }
+        body.reseller-mode #game-view #game-hero-badge {
+            background-color: rgba(249, 115, 22, 0.16) !important;
+            border-color: rgba(251, 146, 60, 0.55) !important;
+            color: #fdba74 !important;
+        }
+        body.reseller-mode #game-view .bg-emerald-500\/10,
+        body.reseller-mode #game-view .bg-emerald-500\/15 {
+            background-color: rgba(249, 115, 22, 0.14) !important;
+        }
+        body.reseller-mode #game-view .text-emerald-300,
+        body.reseller-mode #game-view .text-emerald-400 {
+            color: #fdba74 !important;
+        }
+        body.reseller-mode #game-view .border-emerald-500\/30,
+        body.reseller-mode #game-view .border-emerald-500\/40 {
+            border-color: rgba(249, 115, 22, 0.45) !important;
+        }
+        body.reseller-mode .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+        body.reseller-mode #payment-section button[type="submit"],
+        body.reseller-mode #btn-continue-payment,
+        body.reseller-mode #redirect-google-form-btn {
+            background: linear-gradient(90deg, #f97316, #fb923c) !important;
+            color: #0f172a !important;
+            border-color: #fb923c !important;
+        }
+        body.reseller-mode header {
+            border-bottom-color: rgba(249, 115, 22, 0.45) !important;
+        }
+        body.reseller-mode #game-view {
+            background: radial-gradient(circle at top center, rgba(249, 115, 22, 0.08), transparent 42%);
+        }
+        .reseller-card {
+            background: linear-gradient(145deg, rgba(28, 16, 8, 0.94), rgba(15, 13, 18, 0.98));
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+        }
+        .reseller-card:hover {
+            transform: translateY(-4px);
+            border-color: #fb923c;
+            box-shadow: 0 12px 30px -10px rgba(249, 115, 22, 0.42);
+        }
     </style>
 
     <!-- Ajustes de visibilidad para el widget de soporte Tawk.to -->
@@ -240,48 +322,134 @@
     </div>
 </div>
 
-<!-- Cartel de próxima apertura: mismo formato emergente que la bienvenida de WhatsApp -->
-<div id="reseller-coming-soon-modal"
+<!-- Modal de inicio de sesión: Zona de Revendedores -->
+<div id="reseller-login-modal"
      class="hidden fixed inset-0 items-center justify-center p-4 bg-black/85 backdrop-blur-md opacity-0 transition-opacity duration-300"
-     aria-hidden="true" onclick="if(event.target===this) closeResellerNotice()">
-    <div class="reseller-notice-dialog relative w-full max-w-md overflow-hidden rounded-3xl border border-orange-400/40 bg-slate-900 shadow-2xl shadow-orange-950/40"
-         role="dialog" aria-modal="true" aria-labelledby="reseller-notice-title"
+     aria-hidden="true" onclick="if(event.target===this) closeResellerLoginModal()">
+    <div class="reseller-notice-dialog relative w-full max-w-md overflow-hidden rounded-3xl border border-orange-500/50 bg-[#120d09] shadow-2xl shadow-orange-950/60"
+         role="dialog" aria-modal="true" aria-labelledby="reseller-login-title"
          onclick="event.stopPropagation()">
-        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-400/15 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-amber-600/10 blur-3xl"></div>
-        <button type="button" onclick="closeResellerNotice()" aria-label="Cerrar aviso"
-                class="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 text-slate-400 transition hover:border-orange-400/50 hover:text-white">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-amber-500/15 blur-3xl"></div>
+        <button type="button" onclick="closeResellerLoginModal()" aria-label="Cerrar inicio de sesión"
+                class="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-orange-500/30 bg-slate-900/80 text-orange-200 transition hover:border-orange-400 hover:text-white">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="relative p-6 sm:p-8">
+            <div class="text-center">
+                <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-400/60 bg-orange-500/15 shadow-lg shadow-orange-950/40">
+                    <i class="fa-solid fa-store text-3xl text-orange-400"></i>
+                </div>
+                <span class="mb-2 inline-flex items-center gap-2 rounded-full border border-orange-400/40 bg-orange-500/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-200">
+                    <i class="fa-solid fa-lock"></i> Acceso privado
+                </span>
+                <h2 id="reseller-login-title" class="font-orbitron text-xl font-black leading-tight text-white sm:text-2xl">
+                    Zona de <span class="text-orange-400">Revendedores</span>
+                </h2>
+                <p class="mt-2 text-xs leading-relaxed text-orange-100/75">
+                    Ingresa tu usuario y contraseña para acceder al catálogo exclusivo de juegos.
+                </p>
+            </div>
+
+            <form id="reseller-login-form" class="mt-5 space-y-3.5" onsubmit="handleResellerLogin(event)" novalidate>
+                <div>
+                    <label for="reseller-username" class="block text-xs font-bold text-orange-200 mb-1">Usuario</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-400/80 text-xs"></i>
+                        <input type="text" id="reseller-username" autocomplete="username" placeholder="Ej: admin" required
+                               class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                    </div>
+                </div>
+                <div>
+                    <label for="reseller-password" class="block text-xs font-bold text-orange-200 mb-1">Contraseña</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-orange-400/80 text-xs"></i>
+                        <input type="password" id="reseller-password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required
+                               class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 pl-9 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                    </div>
+                </div>
+
+                <div id="reseller-login-error" class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-300"></div>
+
+                <button type="submit"
+                        class="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-950/40 transition hover:from-orange-400 hover:to-amber-300 active:scale-[.98] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Entrar a la Zona de Revendedores
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <button type="button" onclick="toggleResellerForgotBox()"
+                        class="text-xs font-semibold text-orange-300 hover:text-orange-200 underline underline-offset-4 transition">
+                    ¿Olvidaste tu contraseña?
+                </button>
+                <div id="reseller-forgot-box" class="hidden mt-3 rounded-xl border border-orange-400/35 bg-orange-500/10 p-3 text-left text-xs text-orange-100/90 leading-relaxed">
+                    <p class="font-bold text-orange-300 mb-1"><i class="fa-solid fa-circle-info mr-1"></i> Recuperación de acceso</p>
+                    <p>Si olvidaste tus credenciales, comunícate con soporte para verificar tu identidad y restablecerlas:</p>
+                    <div class="mt-2 flex flex-col gap-1.5">
+                        <a href="https://wa.me/584123869882?text=Hola%20Antasax%20Store%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20de%20la%20Zona%20de%20Revendedores."
+                           target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 text-orange-300 hover:text-white font-semibold">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp: 0412-3869882
+                        </a>
+                        <a href="mailto:antasaxstore@gmail.com"
+                           class="inline-flex items-center gap-2 text-orange-300 hover:text-white font-semibold">
+                            <i class="fa-solid fa-envelope"></i> antasaxstore@gmail.com
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-orange-500/20">
+                <p class="text-center text-[11px] text-orange-100/70 mb-2.5">¿Aún no eres revendedor?</p>
+                <button type="button" onclick="openSpiSecurityView()"
+                        class="w-full rounded-xl border border-orange-400/60 bg-orange-500/15 hover:bg-orange-500/25 px-4 py-2.5 text-xs font-extrabold text-orange-200 hover:text-white transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-orange-400"></i>
+                    Registrarse — Seguridad SPI (Seguridad por Identidad)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal: Se requiere verificación Seguridad SPI para entrar a los juegos -->
+<div id="spi-required-modal"
+     class="hidden fixed inset-0 items-center justify-center p-4 bg-black/85 backdrop-blur-md transition-opacity duration-300"
+     aria-hidden="true" onclick="if(event.target===this) closeSpiRequiredModal()">
+    <div class="reseller-notice-dialog relative w-full max-w-md overflow-hidden rounded-3xl border border-orange-500/50 bg-[#120d09] shadow-2xl shadow-orange-950/60"
+         role="dialog" aria-modal="true" aria-labelledby="spi-required-title"
+         onclick="event.stopPropagation()">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl"></div>
+        <button type="button" onclick="closeSpiRequiredModal()" aria-label="Cerrar aviso"
+                class="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-orange-500/30 bg-slate-900/80 text-orange-200 transition hover:border-orange-400 hover:text-white">
             <i class="fa-solid fa-xmark"></i>
         </button>
         <div class="relative p-6 text-center sm:p-8">
-            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-400/40 bg-orange-500/10 shadow-lg shadow-orange-950/30">
-                <i class="fa-solid fa-store text-3xl text-orange-400"></i>
+            <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-400/60 bg-orange-500/15 shadow-lg shadow-orange-950/40">
+                <i class="fa-solid fa-shield-halved text-3xl text-orange-400"></i>
             </div>
-            <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-orange-300/25 bg-orange-300/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-200">
-                <i class="fa-solid fa-star"></i> Antasax Store · Acceso exclusivo
+            <span class="mb-2 inline-flex items-center gap-2 rounded-full border border-orange-400/40 bg-orange-500/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-200">
+                <i class="fa-solid fa-lock"></i> Acceso restringido
             </span>
-            <h2 id="reseller-notice-title" class="font-orbitron text-xl font-black leading-tight text-white sm:text-2xl">
-                Zona de <span class="text-orange-400">revendedores</span>
+            <h2 id="spi-required-title" class="font-orbitron text-xl font-black leading-tight text-white">
+                Verificación <span class="text-orange-400">SPI</span> requerida
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-slate-300">
-                Estamos preparando un espacio especial para nuestros futuros revendedores y aliados comerciales.
+            <p class="mt-3 text-sm leading-relaxed text-orange-100/80">
+                Para entrar a cualquiera de los juegos de la Zona de Revendedores, primero debes completar tu verificación en <strong>Seguridad SPI (Seguridad por Identidad)</strong>.
             </p>
-            <div class="mt-5 rounded-2xl border border-orange-400/25 bg-orange-500/[.08] px-4 py-4">
-                <div class="flex items-center justify-center gap-2 font-orbitron text-base font-black uppercase tracking-wide text-orange-300">
-                    <i class="fa-solid fa-clock"></i>
-                    Activo próximamente
-                </div>
-                <p class="mt-2 text-xs leading-relaxed text-slate-400">
-                    Muy pronto podrás registrarte, conocer nuestros beneficios y formar parte de Antasax Store.
-                </p>
-            </div>
-            <button type="button" onclick="closeResellerNotice()"
-                    class="mt-5 w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-950/30 transition hover:from-orange-400 hover:to-amber-300 active:scale-[.98]">
-                Entendido, ¡estaré pendiente!
+            <p class="mt-2 text-xs text-orange-200/70">
+                Una vez completes tu verificación, tendrás acceso habilitado a todos los juegos de forma permanente.
+            </p>
+            <button type="button" onclick="goToSpiFromRequiredModal()"
+                    class="mt-5 w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-950/40 transition hover:from-orange-400 hover:to-amber-300 active:scale-[.98] flex items-center justify-center gap-2">
+                <i class="fa-solid fa-id-card"></i>
+                Verificarse en Seguridad SPI
             </button>
-            <p class="mt-4 text-[10px] text-slate-500">
-                <i class="fa-solid fa-bell mr-1"></i> Próximamente · Antasax Store
-            </p>
+            <button type="button" onclick="closeSpiRequiredModal()"
+                    class="mt-2.5 w-full rounded-xl border border-orange-500/30 bg-slate-900/70 hover:bg-slate-800 px-4 py-2.5 text-xs font-bold text-orange-200 transition">
+                Cerrar
+            </button>
         </div>
     </div>
 </div>
@@ -706,7 +874,7 @@
                             <span class="block truncate font-orbitron text-[11px] font-black tracking-wide text-white sm:text-xs">Zona de revendedores</span>
                         </span>
                         <i class="fa-solid fa-chevron-right relative z-10 mr-1 text-xs text-amber-300/90"></i>
-                        <span id="reseller-zone-progress" class="reseller-zone-progress absolute inset-y-0 left-0 w-0 bg-gradient-to-r from-amber-500/10 via-amber-400/20 to-amber-300/10"></span>
+                        <span id="reseller-zone-progress" class="reseller-zone-progress absolute inset-y-0 left-0 w-0 bg-gradient-to-r from-orange-600/45 via-orange-400/60 to-amber-300/45"></span>
                     </button>
                 </div>
 
@@ -894,10 +1062,10 @@
                 
                 <!-- Fila superior: Botón Volver y Accesos Rápidos a otros juegos -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                    <button type="button" onclick="showHomeView()" 
+                    <button type="button" id="game-back-btn" onclick="handleGameBackButton()" 
                             class="self-start inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 hover:border-[#00ffcc] text-slate-200 hover:text-[#00ffcc] text-xs font-bold transition-all shadow-lg">
                         <i class="fa-solid fa-arrow-left"></i>
-                        <span>Volver al Catálogo</span>
+                        <span id="game-back-btn-label">Volver al Catálogo</span>
                     </button>
 
                     <!-- Selector dinámico: muestra juegos, apps o wallets según la sección activa -->
@@ -1422,6 +1590,197 @@
                 </div>
 
             </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: ZONA DE REVENDEDORES (SOLO JUEGOS · TODO NARANJA)            -->
+    <!-- ===================================================================== -->
+    <div id="reseller-zone-view" class="hidden flex-grow flex flex-col view-fade-in">
+        <section class="relative overflow-hidden border-b border-orange-500/40 bg-gradient-to-b from-[#1f0f05] via-[#120b06] to-[#080c14]">
+            <div class="pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-orange-500/20 blur-3xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-amber-500/15 blur-3xl"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative z-10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <button type="button" onclick="exitResellerZone()"
+                            class="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/50 text-orange-200 hover:text-white text-xs font-bold transition shadow-lg">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Salir de Zona de Revendedores</span>
+                    </button>
+
+                    <div class="inline-flex items-center gap-2.5 self-start sm:self-auto px-4 py-2 rounded-full border border-orange-400/50 bg-orange-500/15 text-orange-200 shadow-lg shadow-orange-950/30">
+                        <i class="fa-solid fa-chart-line text-orange-400"></i>
+                        <span class="text-xs font-bold uppercase tracking-wider">Ingresos:</span>
+                        <span id="reseller-visit-counter" class="font-orbitron text-sm font-black text-orange-300">0</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-orange-400/40 bg-orange-500/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[.2em] text-orange-300 mb-3">
+                            <i class="fa-solid fa-fire"></i> Antasax Store · Portal Exclusivo
+                        </span>
+                        <h1 class="font-orbitron text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                            Zona de <span class="text-orange-400">Revendedores</span>
+                        </h1>
+                        <p class="mt-2.5 max-w-2xl text-sm text-orange-100/80 leading-relaxed">
+                            Catálogo dedicado exclusivamente a recargas de juegos con tarifas especiales para revendedores autorizados.
+                        </p>
+                    </div>
+                    <button type="button" id="reseller-spi-status-btn" onclick="openSpiSecurityView()"
+                            class="self-start md:self-auto inline-flex items-center gap-2 rounded-xl border border-orange-400/60 bg-orange-500/20 hover:bg-orange-500/30 px-4 py-2.5 text-xs font-extrabold text-orange-100 transition">
+                        <i id="reseller-spi-status-icon" class="fa-solid fa-shield-halved text-orange-400"></i>
+                        <span id="reseller-spi-status-label">Verificar Seguridad SPI</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-grow">
+            <div class="flex items-center justify-between gap-3 mb-6">
+                <div class="flex items-center gap-2.5">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/20 border border-orange-400/40 text-orange-400">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </span>
+                    <h2 class="font-orbitron text-lg sm:text-xl font-black text-white">Juegos <span class="text-orange-400">Disponibles</span></h2>
+                </div>
+                <span class="rounded-full border border-orange-400/35 bg-orange-500/10 px-3 py-1 text-[11px] font-bold text-orange-200">
+                    8 juegos
+                </span>
+            </div>
+
+            <div id="reseller-games-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Se genera dinámicamente con los 8 juegos -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 5: SEGURIDAD SPI (SEGURIDAD POR IDENTIDAD)                      -->
+    <!-- ===================================================================== -->
+    <div id="spi-security-view" class="hidden flex-grow flex flex-col view-fade-in">
+        <section class="relative overflow-hidden border-b border-orange-500/40 bg-gradient-to-b from-[#1f0f05] via-[#120b06] to-[#080c14]">
+            <div class="pointer-events-none absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-orange-500/20 blur-3xl"></div>
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 relative z-10">
+                <button type="button" onclick="closeSpiSecurityView()"
+                        class="mb-6 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-400/50 text-orange-200 hover:text-white text-xs font-bold transition shadow-lg">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Volver</span>
+                </button>
+                <div class="flex items-start gap-4">
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-orange-400/50 bg-orange-500/15 text-orange-400 shadow-lg shadow-orange-950/40">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-orange-400/40 bg-orange-500/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-300 mb-2">
+                            Verificación de revendedores
+                        </span>
+                        <h1 class="font-orbitron text-2xl sm:text-3xl font-black text-white leading-tight">
+                            Seguridad <span class="text-orange-400">SPI</span>
+                        </h1>
+                        <p class="mt-1 text-xs sm:text-sm font-semibold text-orange-200/90">Seguridad por Identidad</p>
+                        <p class="mt-2 text-xs sm:text-sm text-orange-100/75 leading-relaxed">
+                            Completa tu información para solicitar tu registro como revendedor. Tus datos y verificación se envían directamente a nuestro panel de administración de pedidos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex-grow">
+            <form id="spi-registration-form" onsubmit="submitSpiRegistration(event)"
+                  class="rounded-3xl border border-orange-500/40 bg-[#120d09]/95 p-6 sm:p-8 shadow-2xl shadow-orange-950/40 space-y-5" novalidate>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="spi-full-name" class="block text-xs font-bold text-orange-200 mb-1.5">
+                            Nombre completo o nombre de tienda <span class="text-orange-400">*</span>
+                        </label>
+                        <input type="text" id="spi-full-name" required placeholder="Ej: Juan Pérez / Tienda Gamer"
+                               class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                    </div>
+
+                    <div>
+                        <label for="spi-rif-cedula" class="block text-xs font-bold text-orange-200 mb-1.5">
+                            RIF / Cédula de identidad <span class="text-orange-400">*</span>
+                        </label>
+                        <input type="text" id="spi-rif-cedula" required placeholder="Ej: V-12345678 / J-12345678-9"
+                               class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="spi-website-url" class="block text-xs font-bold text-orange-200 mb-1.5">
+                            URL de tu página web <span class="text-slate-400 font-normal">(si tienes)</span>
+                        </label>
+                        <input type="url" id="spi-website-url" placeholder="https://tutienda.com"
+                               class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                    </div>
+
+                    <div>
+                        <label for="spi-whatsapp" class="block text-xs font-bold text-orange-200 mb-1.5">
+                            Número de WhatsApp <span class="text-slate-400 font-normal">(si atiendes por WhatsApp)</span>
+                        </label>
+                        <input type="tel" id="spi-whatsapp" placeholder="Ej: 0412-1234567"
+                               class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30">
+                    </div>
+                </div>
+                <p class="text-[11px] text-orange-200/70 -mt-2">
+                    <i class="fa-solid fa-circle-info text-orange-400 mr-1"></i>
+                    Debes colocar al menos la URL de tu página web o tu número de WhatsApp.
+                </p>
+
+                <div>
+                    <label for="spi-id-photo" class="block text-xs font-bold text-orange-200 mb-1.5">
+                        Foto de tu cédula <span class="text-orange-400">*</span>
+                    </label>
+                    <label for="spi-id-photo"
+                           class="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-orange-500/40 bg-orange-500/[.06] hover:bg-orange-500/[.12] px-4 py-6 text-center cursor-pointer transition">
+                        <i class="fa-solid fa-id-card text-3xl text-orange-400"></i>
+                        <span class="text-xs font-bold text-orange-100">Haz clic para subir la foto de tu cédula</span>
+                        <span class="text-[11px] text-orange-200/70">Formatos: JPG, PNG o WEBP (máximo 5 MB)</span>
+                        <input type="file" id="spi-id-photo" accept="image/png,image/jpeg,image/webp" required class="sr-only" onchange="handleSpiPhotoPreview(event)">
+                    </label>
+                    <div id="spi-photo-preview-wrap" class="hidden mt-3 rounded-2xl border border-orange-500/35 bg-slate-950/80 p-3 flex items-center gap-3">
+                        <img id="spi-photo-preview-img" alt="Vista previa de cédula" class="h-16 w-24 rounded-lg object-cover border border-orange-400/40">
+                        <div class="min-w-0 flex-1">
+                            <p id="spi-photo-preview-name" class="text-xs font-bold text-white truncate"></p>
+                            <p id="spi-photo-preview-size" class="text-[11px] text-orange-200/70"></p>
+                        </div>
+                        <button type="button" onclick="clearSpiPhoto()" class="text-xs font-bold text-red-300 hover:text-red-200 px-2 py-1">
+                            Quitar
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="spi-extra-notes" class="block text-xs font-bold text-orange-200 mb-1.5">
+                        Algo más que quieras agregar <span class="text-slate-400 font-normal">(opcional)</span>
+                    </label>
+                    <textarea id="spi-extra-notes" rows="3" placeholder="Cuéntanos sobre tu negocio, redes sociales, volumen estimado o cualquier detalle adicional..."
+                              class="w-full rounded-xl border border-orange-500/35 bg-slate-950/80 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30"></textarea>
+                </div>
+
+                <div id="spi-form-feedback" class="hidden rounded-xl border px-4 py-3 text-xs font-semibold"></div>
+                <button type="button" id="spi-enter-games-btn" onclick="enterResellerGamesAfterSpi()"
+                        class="hidden w-full rounded-xl border border-orange-400/60 bg-orange-500/20 hover:bg-orange-500/30 px-5 py-3 text-sm font-extrabold text-orange-100 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gamepad text-orange-400"></i>
+                    Verificación completada — Entrar a los juegos
+                </button>
+
+                <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                    <button type="submit" id="spi-submit-btn"
+                            class="flex-1 rounded-xl bg-gradient-to-r from-orange-500 to-amber-400 hover:from-orange-400 hover:to-amber-300 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-950/40 transition active:scale-[.98] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Enviar registro de Seguridad SPI
+                    </button>
+                    <button type="button" onclick="closeSpiSecurityView()"
+                            class="sm:w-auto rounded-xl border border-orange-500/35 bg-slate-900/80 hover:bg-slate-800 px-6 py-3.5 text-xs font-bold text-orange-200 transition">
+                        Cancelar
+                    </button>
+                </div>
+            </form>
         </main>
     </div>
 
@@ -2470,8 +2829,14 @@
                 return;
             }
 
+            isResellerMode = false;
+            document.body.classList.remove('reseller-mode');
             document.getElementById('home-view').classList.add('hidden');
             document.getElementById('game-view').classList.add('hidden');
+            const resellerViewAcc = document.getElementById('reseller-zone-view');
+            const spiViewAcc = document.getElementById('spi-security-view');
+            if (resellerViewAcc) resellerViewAcc.classList.add('hidden');
+            if (spiViewAcc) spiViewAcc.classList.add('hidden');
             const accountView = document.getElementById('account-view');
             accountView.classList.remove('hidden');
             accountView.classList.remove('view-fade-in');
@@ -2637,7 +3002,18 @@
             return `${formatBsNumber(amount)} Bs.S`;
         }
 
+        const RESELLER_GAMES = ['Free Fire', 'Blood Strike', 'Roblox', 'Minecraft Coins', 'Mobile Legends', 'Xbox Game Pass', 'Delta Force: Garena', 'Stumble Guys'];
+        let isResellerMode = false;
+
+        function isResellerPriceActive(gameName) {
+            const target = gameName || currentSelectedGame;
+            return isResellerMode && RESELLER_GAMES.includes(target);
+        }
+
         function calculateFinalPrice(basePrice) {
+            if (isResellerPriceActive()) {
+                return Math.round((basePrice * 0.965 + Number.EPSILON) * 100) / 100;
+            }
             if (activeCoupon && activeCoupon.discountPercent > 0) {
                 const factor = 1 - (activeCoupon.discountPercent / 100);
                 return Math.round((basePrice * factor + Number.EPSILON) * 100) / 100;
@@ -2877,7 +3253,24 @@
             const formPackageInput = document.getElementById('form-package');
             const paymentAmountDisplay = document.getElementById('payment-exact-amount-display');
 
-            if (activeCoupon && activeCoupon.discountPercent > 0) {
+            if (isResellerPriceActive(game)) {
+                const resellerPrice = calculateFinalPrice(priceValue);
+                const formattedReseller = formatBsLabel(resellerPrice);
+                const formattedOriginal = formatBsLabel(priceValue);
+                const rounded = Math.round((resellerPrice + Number.EPSILON) * 100) / 100;
+                currentExactAmountRaw = rounded % 1 !== 0 ? rounded.toFixed(2) : String(rounded);
+
+                if (formPackageInput) {
+                    formPackageInput.value = `${name} (${formattedReseller}) - ${game}`;
+                }
+
+                if (paymentAmountDisplay) {
+                    paymentAmountDisplay.innerHTML = `
+                        <span class="font-mono text-xs text-slate-400 line-through">${formattedOriginal}</span>
+                        <span class="font-mono font-extrabold text-orange-400 text-base sm:text-lg">${formattedReseller}</span>
+                    `;
+                }
+            } else if (activeCoupon && activeCoupon.discountPercent > 0) {
                 const { code, discountPercent } = activeCoupon;
                 const discountedPrice = calculateFinalPrice(priceValue);
                 const formattedDiscounted = formatBsLabel(discountedPrice);
@@ -2977,17 +3370,25 @@
                 const isUnavailable = isSoldOut || isComingSoon;
                 const finalPrice = isComingSoon ? 0 : calculateFinalPrice(pkg.priceValue);
 
+                const useResellerPrice = isResellerPriceActive(game);
                 const priceHtml = isComingSoon
                     ? `<div class="mt-2"><span class="text-sm sm:text-base font-extrabold text-amber-300">Próximamente...</span></div>`
-                    : hasCoupon
+                    : useResellerPrice
                         ? `<div class="mt-2">
-                               <span class="text-xs text-slate-500 line-through block">${pkg.priceBs}</span>
+                               <span class="text-xs text-slate-400 line-through block">${pkg.priceBs}</span>
                                <div class="flex flex-wrap items-center gap-2">
-                                   <span class="text-lg sm:text-2xl font-extrabold text-[#00ffcc]">${formatBsLabel(finalPrice)}</span>
-                                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">-${discountPercent}%</span>
+                                   <span class="text-lg sm:text-2xl font-extrabold text-orange-400">${formatBsLabel(finalPrice)}</span>
                                </div>
                            </div>`
-                        : `<div class="flex items-baseline gap-2 mt-2"><span class="text-lg sm:text-2xl font-extrabold text-[#00ffcc]">${pkg.priceBs}</span></div>`;
+                        : hasCoupon
+                            ? `<div class="mt-2">
+                                   <span class="text-xs text-slate-500 line-through block">${pkg.priceBs}</span>
+                                   <div class="flex flex-wrap items-center gap-2">
+                                       <span class="text-lg sm:text-2xl font-extrabold text-[#00ffcc]">${formatBsLabel(finalPrice)}</span>
+                                       <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">-${discountPercent}%</span>
+                                   </div>
+                               </div>`
+                            : `<div class="flex items-baseline gap-2 mt-2"><span class="text-lg sm:text-2xl font-extrabold text-[#00ffcc]">${pkg.priceBs}</span></div>`;
 
                 const card = document.createElement('div');
                 if (game === 'Roblox') {
@@ -3093,13 +3494,19 @@
 
         // Regresar a la vista principal (Catálogo)
         function showHomeView() {
+            isResellerMode = false;
+            document.body.classList.remove('reseller-mode');
             const homeView = document.getElementById('home-view');
             const gameView = document.getElementById('game-view');
             const accountView = document.getElementById('account-view');
+            const resellerView = document.getElementById('reseller-zone-view');
+            const spiView = document.getElementById('spi-security-view');
             const navHomeBtn = document.getElementById('nav-home-btn');
 
             gameView.classList.add('hidden');
             if (accountView) accountView.classList.add('hidden');
+            if (resellerView) resellerView.classList.add('hidden');
+            if (spiView) spiView.classList.add('hidden');
             homeView.classList.remove('hidden');
 
             if (navHomeBtn) {
@@ -3111,9 +3518,26 @@
         }
 
         // Abrir la sección/página dedicada de un juego o producto
-        function openGamePage(game) {
+        function openGamePage(game, fromReseller) {
             const meta = gameMeta[game];
             if (!meta) return;
+
+            if (typeof fromReseller === 'boolean') {
+                isResellerMode = fromReseller;
+            }
+            if (isResellerMode && !RESELLER_GAMES.includes(game)) {
+                isResellerMode = false;
+            }
+            if (isResellerMode && typeof window.isSpiVerified === 'function' && !window.isSpiVerified()) {
+                if (typeof window.openSpiRequiredModal === 'function') window.openSpiRequiredModal();
+                return;
+            }
+            document.body.classList.toggle('reseller-mode', isResellerMode);
+
+            const backLabel = document.getElementById('game-back-btn-label');
+            if (backLabel) {
+                backLabel.textContent = isResellerMode ? 'Volver a Zona de Revendedores' : 'Volver al Catálogo';
+            }
 
             currentSelectedGame = game;
             currentPackageGroup = 'normal';
@@ -3123,6 +3547,8 @@
             const homeView = document.getElementById('home-view');
             const gameView = document.getElementById('game-view');
             const accountView = document.getElementById('account-view');
+            const resellerView = document.getElementById('reseller-zone-view');
+            const spiView = document.getElementById('spi-security-view');
             const navHomeBtn = document.getElementById('nav-home-btn');
             const packagesContainer = document.getElementById('packages-container');
             const consultationBox = document.getElementById('consultation-box');
@@ -3133,6 +3559,8 @@
 
             homeView.classList.add('hidden');
             if (accountView) accountView.classList.add('hidden');
+            if (resellerView) resellerView.classList.add('hidden');
+            if (spiView) spiView.classList.add('hidden');
             gameView.classList.remove('hidden');
 
             gameView.classList.remove('view-fade-in');
@@ -3238,7 +3666,7 @@
             const input = document.getElementById('payment-amount-input');
             const feedback = document.getElementById('payment-amount-feedback');
             const packageLabel = document.getElementById('payment-amount-package');
-            const expected = Number(currentSelectedPackage.priceValue);
+            const expected = isResellerPriceActive(currentSelectedPackage.game) ? calculateFinalPrice(Number(currentSelectedPackage.priceValue)) : Number(currentSelectedPackage.priceValue);
             packageLabel.textContent = `${currentSelectedPackage.game} · ${currentSelectedPackage.name} · Precio: ${formatBsLabel(expected)}`;
             input.value = '';
             feedback.textContent = '';
@@ -3284,7 +3712,7 @@
             const input = document.getElementById('payment-amount-input');
             const feedback = document.getElementById('payment-amount-feedback');
             const entered = parsePaymentMoney(input.value);
-            const expected = Number(currentSelectedPackage?.priceValue);
+            const expected = isResellerPriceActive(currentSelectedPackage?.game) ? calculateFinalPrice(Number(currentSelectedPackage?.priceValue)) : Number(currentSelectedPackage?.priceValue);
             if (entered === null || !Number.isFinite(expected) || expected <= 0) {
                 feedback.dataset.state = 'error';
                 feedback.textContent = 'Introduce un monto válido mayor que cero.';
@@ -3735,58 +4163,207 @@
 
     <script>
       (function () {
-        let resellerNoticeTimer = null;
+        const RESELLER_USER = 'admin';
+        const RESELLER_PASS = 'admin2213';
+        const VISITS_KEY = 'antasax_reseller_visits_v2';
+        const VISITS_BASE = 55; // El primer ingreso muestra 56, luego 57, 58...
+        const SPI_VERIFIED_KEY = 'antasax_spi_verified_v1';
+        let memoryVisits = VISITS_BASE;
+        let memorySpiVerified = false;
+        let spiReturnTarget = 'home';
+        let resellerLoadTimer = null;
 
-        window.openResellerNotice = function () {
-          const button = document.getElementById('reseller-zone-btn');
-          const progress = document.getElementById('reseller-zone-progress');
-          const modal = document.getElementById('reseller-coming-soon-modal');
-          if (!button || !progress || !modal || button.dataset.loading === 'true') return;
+        function readVisitFromWindowName() {
+          try {
+            const raw = window.name || '';
+            const m = raw.match(/antasax_visits=(\d+)/);
+            if (m) {
+              const val = parseInt(m[1], 10);
+              if (Number.isFinite(val) && val >= VISITS_BASE) return val;
+            }
+          } catch (_) {}
+          return VISITS_BASE;
+        }
 
-          button.dataset.loading = 'true';
-          button.setAttribute('aria-busy', 'true');
-          button.classList.add('cursor-wait');
-          button.disabled = true;
+        function writeVisitToWindowName(val) {
+          try {
+            const raw = (window.name || '').replace(/\|?antasax_visits=\d+/g, '');
+            window.name = (raw ? raw + '|' : '') + 'antasax_visits=' + val;
+          } catch (_) {}
+        }
 
-          // Reinicia el relleno desde cero y completa lentamente en 5 segundos.
-          progress.style.transition = 'none';
-          progress.style.width = '0%';
-          void progress.offsetWidth;
-          progress.style.transition = 'width 5s linear';
-          requestAnimationFrame(function () {
-            progress.style.width = '100%';
-          });
+        function getResellerVisits() {
+          let best = Math.max(VISITS_BASE, memoryVisits, readVisitFromWindowName());
+          try {
+            const ls = parseInt(localStorage.getItem(VISITS_KEY) || '0', 10);
+            if (Number.isFinite(ls) && ls > best) best = ls;
+          } catch (_) {}
+          try {
+            const ss = parseInt(sessionStorage.getItem(VISITS_KEY) || '0', 10);
+            if (Number.isFinite(ss) && ss > best) best = ss;
+          } catch (_) {}
+          memoryVisits = best;
+          return best;
+        }
 
-          resellerNoticeTimer = window.setTimeout(function () {
-            // Restablece el botón antes de mostrar el aviso para evitar que quede bloqueado.
-            button.dataset.loading = 'false';
-            button.removeAttribute('aria-busy');
-            button.classList.remove('cursor-wait');
-            button.disabled = false;
+        function incrementResellerVisits() {
+          const next = getResellerVisits() + 1;
+          memoryVisits = next;
+          try { localStorage.setItem(VISITS_KEY, String(next)); } catch (_) {}
+          try { sessionStorage.setItem(VISITS_KEY, String(next)); } catch (_) {}
+          writeVisitToWindowName(next);
+          return next;
+        }
 
-            modal.classList.remove('hidden', 'opacity-0');
-            modal.classList.add('flex');
-            modal.setAttribute('aria-hidden', 'false');
-            modal.style.display = 'flex';
-            modal.style.zIndex = '99999';
-            document.body.style.overflow = 'hidden';
-          }, 5000);
+        window.isSpiVerified = function () {
+          if (memorySpiVerified) return true;
+          try {
+            return localStorage.getItem(SPI_VERIFIED_KEY) === 'true';
+          } catch (_) {
+            return memorySpiVerified;
+          }
         };
 
-        window.closeResellerNotice = function (event) {
-          if (event && event.target && event.currentTarget !== event.target) return;
-          const modal = document.getElementById('reseller-coming-soon-modal');
-          const button = document.getElementById('reseller-zone-btn');
-          const progress = document.getElementById('reseller-zone-progress');
+        function markSpiVerified() {
+          memorySpiVerified = true;
+          try {
+            localStorage.setItem(SPI_VERIFIED_KEY, 'true');
+          } catch (_) {}
+          updateSpiStatusUI();
+        }
 
+        function updateSpiStatusUI() {
+          const verified = window.isSpiVerified();
+          const btn = document.getElementById('reseller-spi-status-btn');
+          const icon = document.getElementById('reseller-spi-status-icon');
+          const label = document.getElementById('reseller-spi-status-label');
+          if (!btn || !icon || !label) return;
+          if (verified) {
+            icon.className = 'fa-solid fa-circle-check text-orange-300';
+            label.textContent = 'SPI Verificado';
+          } else {
+            icon.className = 'fa-solid fa-shield-halved text-orange-400';
+            label.textContent = 'Verificar Seguridad SPI';
+          }
+        }
+
+        window.openSpiRequiredModal = function () {
+          const modal = document.getElementById('spi-required-modal');
+          if (!modal) return;
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+          modal.setAttribute('aria-hidden', 'false');
+          modal.style.display = 'flex';
+          modal.style.zIndex = '99999';
+          document.body.style.overflow = 'hidden';
+        };
+
+        window.closeSpiRequiredModal = function () {
+          const modal = document.getElementById('spi-required-modal');
           if (modal) {
-            modal.classList.add('hidden', 'opacity-0');
+            modal.classList.add('hidden');
             modal.classList.remove('flex');
             modal.setAttribute('aria-hidden', 'true');
             modal.style.display = 'none';
           }
           document.body.style.overflow = '';
+        };
 
+        window.goToSpiFromRequiredModal = function () {
+          window.closeSpiRequiredModal();
+          window.openSpiSecurityView();
+        };
+
+        function renderResellerGamesGrid() {
+          const grid = document.getElementById('reseller-games-grid');
+          if (!grid) return;
+          grid.innerHTML = '';
+          const verified = window.isSpiVerified();
+
+          RESELLER_GAMES.forEach(function (gameName) {
+            const meta = (typeof gameMeta !== 'undefined' && gameMeta[gameName]) ? gameMeta[gameName] : null;
+            if (!meta) return;
+
+            const pkgs = (typeof packagesData !== 'undefined' && Array.isArray(packagesData[gameName]))
+              ? packagesData[gameName].filter(p => !p.comingSoon && !p.soldOut && Number(p.priceValue) > 0)
+              : [];
+            const minBase = pkgs.length ? Math.min.apply(null, pkgs.map(p => Number(p.priceValue))) : 0;
+            const minReseller = minBase > 0 ? Math.round((minBase * 0.965 + Number.EPSILON) * 100) / 100 : 0;
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'reseller-card group rounded-2xl overflow-hidden text-left flex flex-col focus:outline-none focus:ring-2 focus:ring-orange-400';
+            card.onclick = function () {
+              if (!window.isSpiVerified()) {
+                window.openSpiRequiredModal();
+                return;
+              }
+              openGamePage(gameName, true);
+            };
+
+            const badgeHtml = verified
+              ? `<span class="absolute top-2.5 left-2.5 rounded-full border border-orange-400/50 bg-orange-500/85 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950">Juego</span>`
+              : `<span class="absolute top-2.5 left-2.5 rounded-full border border-orange-400/60 bg-slate-950/85 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-300"><i class="fa-solid fa-lock mr-1"></i>Requiere SPI</span>`;
+
+            const priceBlock = minBase > 0
+              ? `<div class="mt-2 pt-2 border-t border-orange-500/20">
+                   <span class="block text-[10px] text-slate-400 line-through">Desde ${formatBsLabel(minBase)}</span>
+                   <span class="block text-sm font-extrabold text-orange-400">Desde ${formatBsLabel(minReseller)}</span>
+                 </div>`
+              : `<div class="mt-2 pt-2 border-t border-orange-500/20">
+                   <span class="block text-xs font-bold text-orange-300">Ver paquetes</span>
+                 </div>`;
+
+            card.innerHTML = `
+              <div class="relative aspect-[4/3] w-full overflow-hidden bg-slate-950">
+                <img src="${meta.image}" alt="${gameName}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${verified ? '' : 'opacity-80'}">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#120d09] via-transparent to-transparent"></div>
+                ${badgeHtml}
+              </div>
+              <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="font-orbitron text-sm font-black text-white group-hover:text-orange-300 transition leading-snug">${gameName}</h3>
+                  <p class="mt-1 text-[11px] text-orange-100/70 line-clamp-1">${meta.badge || 'Recarga inmediata'}</p>
+                </div>
+                ${priceBlock}
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+        }
+
+        function showResellerZoneView(incrementCounter) {
+          isResellerMode = true;
+          document.body.classList.add('reseller-mode');
+
+          const homeView = document.getElementById('home-view');
+          const gameView = document.getElementById('game-view');
+          const accountView = document.getElementById('account-view');
+          const spiView = document.getElementById('spi-security-view');
+          const resellerView = document.getElementById('reseller-zone-view');
+
+          if (homeView) homeView.classList.add('hidden');
+          if (gameView) gameView.classList.add('hidden');
+          if (accountView) accountView.classList.add('hidden');
+          if (spiView) spiView.classList.add('hidden');
+          if (resellerView) resellerView.classList.remove('hidden');
+
+          const visits = incrementCounter ? incrementResellerVisits() : getResellerVisits();
+          const counterEl = document.getElementById('reseller-visit-counter');
+          if (counterEl) counterEl.textContent = String(visits);
+
+          updateSpiStatusUI();
+          renderResellerGamesGrid();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetResellerButtonState() {
+          const button = document.getElementById('reseller-zone-btn');
+          const progress = document.getElementById('reseller-zone-progress');
+          if (resellerLoadTimer) {
+            window.clearTimeout(resellerLoadTimer);
+            resellerLoadTimer = null;
+          }
           if (button) {
             button.dataset.loading = 'false';
             button.removeAttribute('aria-busy');
@@ -3797,21 +4374,63 @@
             progress.style.transition = 'none';
             progress.style.width = '0%';
             void progress.offsetWidth;
-            progress.style.transition = 'width 5s linear';
           }
-          if (resellerNoticeTimer) {
-            window.clearTimeout(resellerNoticeTimer);
-            resellerNoticeTimer = null;
+        }
+
+        function showResellerLoginModalNow() {
+          const modal = document.getElementById('reseller-login-modal');
+          const errorEl = document.getElementById('reseller-login-error');
+          const forgotBox = document.getElementById('reseller-forgot-box');
+          const userInput = document.getElementById('reseller-username');
+          const passInput = document.getElementById('reseller-password');
+          if (!modal) return;
+
+          if (errorEl) { errorEl.classList.add('hidden'); errorEl.textContent = ''; }
+          if (forgotBox) forgotBox.classList.add('hidden');
+          if (userInput) userInput.value = '';
+          if (passInput) passInput.value = '';
+
+          modal.classList.remove('hidden', 'opacity-0');
+          modal.classList.add('flex');
+          modal.setAttribute('aria-hidden', 'false');
+          modal.style.display = 'flex';
+          modal.style.zIndex = '99999';
+          document.body.style.overflow = 'hidden';
+          setTimeout(function () { if (userInput) userInput.focus(); }, 80);
+        }
+
+        window.openResellerNotice = function () {
+          const button = document.getElementById('reseller-zone-btn');
+          const progress = document.getElementById('reseller-zone-progress');
+          if (!button || !progress) {
+            showResellerLoginModalNow();
+            return;
           }
+          if (button.dataset.loading === 'true') return;
+
+          button.dataset.loading = 'true';
+          button.setAttribute('aria-busy', 'true');
+          button.classList.add('cursor-wait');
+          button.disabled = true;
+
+          // Rellena el botón poco a poco durante 3 segundos antes de mostrar el inicio de sesión.
+          progress.style.transition = 'none';
+          progress.style.width = '0%';
+          void progress.offsetWidth;
+          progress.style.transition = 'width 3s linear';
+          requestAnimationFrame(function () {
+            progress.style.width = '100%';
+          });
+
+          resellerLoadTimer = window.setTimeout(function () {
+            resetResellerButtonState();
+            showResellerLoginModalNow();
+          }, 3000);
         };
 
-        document.addEventListener('keydown', function (event) {
-          if (event.key === 'Escape') window.closeResellerNotice();
-        });
-
-        // Garantiza que el aviso no bloquee la página al cargar o recargar.
-        document.addEventListener('DOMContentLoaded', function () {
-          const modal = document.getElementById('reseller-coming-soon-modal');
+        window.closeResellerLoginModal = function () {
+          resetResellerButtonState();
+          const modal = document.getElementById('reseller-login-modal');
           if (modal) {
             modal.classList.add('hidden', 'opacity-0');
             modal.classList.remove('flex');
@@ -3819,6 +4438,237 @@
             modal.style.display = 'none';
           }
           document.body.style.overflow = '';
+        };
+        window.closeResellerNotice = window.closeResellerLoginModal;
+
+        window.toggleResellerForgotBox = function () {
+          const box = document.getElementById('reseller-forgot-box');
+          if (box) box.classList.toggle('hidden');
+        };
+
+        window.handleResellerLogin = function (event) {
+          event.preventDefault();
+          const userInput = document.getElementById('reseller-username');
+          const passInput = document.getElementById('reseller-password');
+          const errorEl = document.getElementById('reseller-login-error');
+          const u = (userInput ? userInput.value : '').trim();
+          const p = (passInput ? passInput.value : '');
+
+          if (u === RESELLER_USER && p === RESELLER_PASS) {
+            window.closeResellerLoginModal();
+            showResellerZoneView(true);
+            if (typeof showToast === 'function') {
+              showToast('Bienvenido a la Zona de Revendedores.');
+            }
+          } else {
+            if (errorEl) {
+              errorEl.textContent = 'Usuario o contraseña incorrectos. Verifica tus datos o pulsa "¿Olvidaste tu contraseña?".';
+              errorEl.classList.remove('hidden');
+            }
+            if (passInput) passInput.focus();
+          }
+        };
+
+        window.exitResellerZone = function () {
+          isResellerMode = false;
+          document.body.classList.remove('reseller-mode');
+          showHomeView();
+        };
+
+        window.handleGameBackButton = function () {
+          if (isResellerMode) {
+            showResellerZoneView(false);
+          } else {
+            showHomeView();
+          }
+        };
+
+        window.openSpiSecurityView = function () {
+          const resellerView = document.getElementById('reseller-zone-view');
+          spiReturnTarget = (resellerView && !resellerView.classList.contains('hidden')) ? 'reseller' : 'home';
+          window.closeResellerLoginModal();
+          window.closeSpiRequiredModal();
+
+          isResellerMode = true;
+          document.body.classList.add('reseller-mode');
+
+          const homeView = document.getElementById('home-view');
+          const gameView = document.getElementById('game-view');
+          const accountView = document.getElementById('account-view');
+          const spiView = document.getElementById('spi-security-view');
+          const feedback = document.getElementById('spi-form-feedback');
+          const enterBtn = document.getElementById('spi-enter-games-btn');
+
+          if (homeView) homeView.classList.add('hidden');
+          if (gameView) gameView.classList.add('hidden');
+          if (accountView) accountView.classList.add('hidden');
+          if (resellerView) resellerView.classList.add('hidden');
+          if (feedback) { feedback.classList.add('hidden'); feedback.textContent = ''; }
+          if (enterBtn) enterBtn.classList.toggle('hidden', !window.isSpiVerified());
+          if (spiView) spiView.classList.remove('hidden');
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.enterResellerGamesAfterSpi = function () {
+          showResellerZoneView(false);
+        };
+
+        window.closeSpiSecurityView = function () {
+          if (spiReturnTarget === 'reseller') {
+            showResellerZoneView(false);
+          } else {
+            exitResellerZone();
+          }
+        };
+
+        window.handleSpiPhotoPreview = function (event) {
+          const file = event.target.files && event.target.files[0];
+          const wrap = document.getElementById('spi-photo-preview-wrap');
+          const img = document.getElementById('spi-photo-preview-img');
+          const nameEl = document.getElementById('spi-photo-preview-name');
+          const sizeEl = document.getElementById('spi-photo-preview-size');
+          if (!file || !wrap || !img || !nameEl || !sizeEl) return;
+
+          if (file.size > 5 * 1024 * 1024) {
+            if (typeof showToast === 'function') showToast('La foto no puede superar 5 MB.', 'error');
+            event.target.value = '';
+            wrap.classList.add('hidden');
+            return;
+          }
+
+          nameEl.textContent = file.name;
+          sizeEl.textContent = (file.size / 1024).toFixed(0) + ' KB';
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            img.src = e.target.result;
+            wrap.classList.remove('hidden');
+          };
+          reader.readAsDataURL(file);
+        };
+
+        window.clearSpiPhoto = function () {
+          const input = document.getElementById('spi-id-photo');
+          const wrap = document.getElementById('spi-photo-preview-wrap');
+          const img = document.getElementById('spi-photo-preview-img');
+          if (input) input.value = '';
+          if (wrap) wrap.classList.add('hidden');
+          if (img) img.removeAttribute('src');
+        };
+
+        function setSpiFeedback(message, isError) {
+          const feedback = document.getElementById('spi-form-feedback');
+          if (!feedback) return;
+          feedback.textContent = message;
+          feedback.className = 'rounded-xl border px-4 py-3 text-xs font-semibold ' + (isError
+            ? 'border-red-500/40 bg-red-500/10 text-red-300'
+            : 'border-orange-400/50 bg-orange-500/15 text-orange-100');
+          feedback.classList.remove('hidden');
+        }
+
+        window.submitSpiRegistration = async function (event) {
+          event.preventDefault();
+          const fullName = (document.getElementById('spi-full-name')?.value || '').trim();
+          const rifCedula = (document.getElementById('spi-rif-cedula')?.value || '').trim();
+          const websiteUrl = (document.getElementById('spi-website-url')?.value || '').trim();
+          const whatsapp = (document.getElementById('spi-whatsapp')?.value || '').trim();
+          const extraNotes = (document.getElementById('spi-extra-notes')?.value || '').trim();
+          const photoInput = document.getElementById('spi-id-photo');
+          const photoFile = photoInput && photoInput.files ? photoInput.files[0] : null;
+          const submitBtn = document.getElementById('spi-submit-btn');
+
+          if (!fullName) {
+            setSpiFeedback('Por favor ingresa tu nombre completo o nombre de tienda.', true);
+            return;
+          }
+          if (!rifCedula) {
+            setSpiFeedback('Por favor ingresa tu RIF o cédula de identidad.', true);
+            return;
+          }
+          if (!websiteUrl && !whatsapp) {
+            setSpiFeedback('Debes indicar al menos la URL de tu página web o tu número de WhatsApp.', true);
+            return;
+          }
+          if (!photoFile) {
+            setSpiFeedback('Debes subir una foto de tu cédula para completar Seguridad SPI.', true);
+            return;
+          }
+          if (photoFile.size > 5 * 1024 * 1024) {
+            setSpiFeedback('La foto de la cédula no debe superar los 5 MB.', true);
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando solicitud...';
+          }
+
+          try {
+            const safeExt = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            const filePath = `spi/${Date.now()}-${crypto.randomUUID()}.${safeExt}`;
+
+            const { error: uploadError } = await antasaxSupabase.storage.from('comprobantes').upload(filePath, photoFile, {
+              cacheControl: '3600',
+              upsert: false,
+              contentType: photoFile.type || 'image/jpeg'
+            });
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } = antasaxSupabase.storage.from('comprobantes').getPublicUrl(filePath);
+            const photoUrl = publicData?.publicUrl || '';
+            if (!photoUrl) throw new Error('No se pudo obtener la URL de la foto de la cédula.');
+
+            const orderId = crypto.randomUUID();
+            const details = {
+              tipo_solicitud: 'Seguridad SPI (Seguridad por Identidad)',
+              player_id: rifCedula,
+              rif_cedula: rifCedula,
+              sitio_web: websiteUrl || 'No indicado',
+              whatsapp: whatsapp || 'No indicado',
+              notas_adicionales: extraNotes || 'Sin notas adicionales',
+              foto_cedula_url: photoUrl
+            };
+
+            const { error: insertError } = await antasaxSupabase.from('orders').insert([{
+              id: orderId,
+              customer_name: fullName,
+              customer_phone: whatsapp || websiteUrl,
+              product: 'Seguridad SPI (Revendedor)',
+              package: 'Solicitud de Registro Revendedor',
+              amount: 0,
+              payment_method: 'Seguridad SPI',
+              payment_reference: rifCedula,
+              proof_url: photoUrl,
+              details,
+              status: 'Pendiente'
+            }]);
+            if (insertError) throw insertError;
+
+            markSpiVerified();
+            setSpiFeedback('¡Verificación Seguridad SPI completada! Ya tienes acceso permanente a todos los juegos y tu solicitud fue enviada al panel de pedidos.', false);
+            document.getElementById('spi-registration-form')?.reset();
+            window.clearSpiPhoto();
+            const enterBtn = document.getElementById('spi-enter-games-btn');
+            if (enterBtn) enterBtn.classList.remove('hidden');
+            if (typeof showToast === 'function') {
+              showToast('Seguridad SPI verificada. Juegos desbloqueados.');
+            }
+          } catch (err) {
+            console.error('Error Seguridad SPI:', err);
+            setSpiFeedback('No se pudo enviar el registro: ' + (err?.message || 'Error de conexión con Supabase.'), true);
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar registro de Seguridad SPI';
+            }
+          }
+        };
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            window.closeResellerLoginModal();
+            window.closeSpiRequiredModal();
+          }
         });
       })();
     </script>
