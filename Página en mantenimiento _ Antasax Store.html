@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Página en mantenimiento | Antasax Store</title>
+  <meta name="description" content="Antasax Store se encuentra temporalmente en mantenimiento debido a un cambio de distribuidor. Volveremos muy pronto con mejoras en nuestras recargas digitales." />
+  <meta name="theme-color" content="#0a0d14" />
+
+  <!-- Open Graph / Vista previa social -->
+  <meta property="og:title" content="Página en mantenimiento | Antasax Store" />
+  <meta property="og:description" content="Estamos en mantenimiento debido a un cambio de distribuidor. Muy pronto volveremos con nuestras recargas digitales en Venezuela." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_VE" />
+  <meta property="og:site_name" content="Antasax Store" />
+
+  <!-- Tipografías idénticas a Antasax Store -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #0a0d14;
+      --bg-card-top: rgba(17, 24, 39, 0.88);
+      --bg-card-bottom: rgba(10, 13, 20, 0.94);
+      --neon-cyan: #00ffcc;
+      --neon-purple: #c084fc;
+      --neon-pink: #ec4899;
+      --store-bg: #4c0519;
+      --store-text: #fecdd3;
+      --store-border: rgba(254, 205, 211, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --gold-accent: #fbbf24;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 18px 16px;
+      background-image:
+        radial-gradient(circle at 15% 18%, rgba(0, 255, 204, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(192, 132, 252, 0.15) 0%, transparent 44%),
+        radial-gradient(circle at 50% 88%, rgba(236, 72, 153, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 80% 82%, rgba(76, 5, 25, 0.25) 0%, transparent 40%);
+    }
+
+    /* Cuadrícula sutil cyberpunk de fondo */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(192, 132, 252, 0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 20%, transparent 78%);
+    }
+
+    /* Orbes luminosos suaves */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .glow-orb--cyan {
+      width: 320px;
+      height: 320px;
+      background: var(--neon-cyan);
+      top: -90px;
+      left: -80px;
+    }
+
+    .glow-orb--purple {
+      width: 340px;
+      height: 340px;
+      background: var(--neon-purple);
+      bottom: -100px;
+      right: -90px;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -18px) scale(1.08); }
+    }
+
+    /* Efecto de nieve navideña (temporada) */
+    .christmas-snow {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -10%;
+      color: #e2f9ff;
+      user-select: none;
+      pointer-events: none;
+      text-shadow: 0 0 8px rgba(0, 255, 204, 0.45);
+      animation-name: snowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      will-change: transform;
+    }
+
+    @keyframes snowfall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+      }
+      25% {
+        transform: translate3d(18px, 22vh, 0) rotate(90deg);
+      }
+      50% {
+        transform: translate3d(-14px, 52vh, 0) rotate(180deg);
+      }
+      75% {
+        transform: translate3d(16px, 80vh, 0) rotate(270deg);
+      }
+      100% {
+        transform: translate3d(-10px, 112vh, 0) rotate(360deg);
+      }
+    }
+
+    /* Contenedor principal */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Marca superior Antasax Store */
+    .brand-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(0, 255, 204, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0 24px rgba(0, 255, 204, 0.12);
+    }
+
+    .brand-name {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+    }
+
+    .brand-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background-color: var(--store-bg);
+      color: var(--store-text);
+      border: 1px solid var(--store-border);
+      box-shadow: 0 0 12px rgba(236, 72, 153, 0.22);
+    }
+
+    /* Tarjeta principal con borde neón #00ffcc */
+    .maintenance-card {
+      position: relative;
+      width: 100%;
+      border-radius: 22px;
+      padding: 26px 26px 24px;
+      background: linear-gradient(160deg, var(--bg-card-top) 0%, var(--bg-card-bottom) 100%);
+      border: 1.5px solid rgba(0, 255, 204, 0.65);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.65),
+        0 0 36px rgba(0, 255, 204, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Línea superior decorativa degradada (neón + toque navideño sutil) */
+    .maintenance-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink), var(--gold-accent), var(--neon-cyan));
+      background-size: 220% 100%;
+      animation: shimmerBar 6s linear infinite;
+    }
+
+    @keyframes shimmerBar {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 220% 50%; }
+    }
+
+    /* Ícono animado de mantenimiento */
+    .icon-ring {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle, rgba(0, 255, 204, 0.16) 0%, rgba(15, 23, 42, 0.9) 72%);
+      border: 1.5px solid rgba(0, 255, 204, 0.45);
+      box-shadow: 0 0 28px rgba(0, 255, 204, 0.22);
+    }
+
+    .icon-ring svg {
+      width: 32px;
+      height: 32px;
+      color: var(--neon-cyan);
+      filter: drop-shadow(0 0 8px rgba(0, 255, 204, 0.55));
+      animation: slowSpin 10s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Etiqueta de estado activa */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(0, 255, 204, 0.1);
+      border: 1px solid rgba(0, 255, 204, 0.35);
+      color: var(--neon-cyan);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Título principal con el degradado neón de Antasax Store */
+    .title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.45rem, 5vw, 1.95rem);
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, var(--neon-cyan) 0%, var(--neon-purple) 52%, var(--neon-pink) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Mensaje principal */
+    .lead-reason {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .lead-reason strong {
+      color: var(--neon-cyan);
+      font-weight: 700;
+    }
+
+    .sub-message {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 440px;
+      margin: 0 auto 18px;
+    }
+
+    /* Panel de progreso del cambio de distribuidor */
+    .progress-panel {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+
+    .progress-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .progress-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--neon-purple);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 62%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
+      box-shadow: 0 0 14px rgba(0, 255, 204, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: sheen 2.2s linear infinite;
+    }
+
+    @keyframes sheen {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+    }
+
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .step-icon {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+
+    .step-icon--done {
+      background: rgba(0, 255, 204, 0.16);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 255, 204, 0.5);
+    }
+
+    .step-icon--active {
+      background: rgba(192, 132, 252, 0.18);
+      color: var(--neon-purple);
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.35);
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    .step-icon--pending {
+      background: rgba(51, 65, 85, 0.55);
+      color: #64748b;
+      border: 1px solid rgba(100, 116, 139, 0.4);
+    }
+
+    .step-state {
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .step-state--done { color: var(--neon-cyan); }
+    .step-state--active { color: var(--neon-purple); }
+    .step-state--pending { color: #64748b; }
+
+    /* Nota informativa inferior */
+    .info-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(76, 5, 25, 0.36);
+      border: 1px solid rgba(254, 205, 211, 0.22);
+      text-align: left;
+      font-size: 0.78rem;
+      line-height: 1.48;
+      color: var(--store-text);
+    }
+
+    .info-note svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--store-text);
+    }
+
+    /* Botón para recargar la página y verificar estado */
+    .refresh-btn {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 255, 204, 0.45);
+      background: linear-gradient(90deg, rgba(0, 255, 204, 0.14), rgba(192, 132, 252, 0.14));
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .refresh-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 20px rgba(0, 255, 204, 0.28);
+    }
+
+    .refresh-btn:active {
+      transform: translateY(0);
+    }
+
+    .refresh-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Firma del equipo */
+    .team-signature {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+      font-style: italic;
+    }
+
+    .team-signature strong {
+      color: var(--neon-cyan);
+      font-weight: 600;
+      font-style: normal;
+      opacity: 0.9;
+    }
+
+    /* Pie de página */
+    .footer-note {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .footer-note strong {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Aviso sutil de recarga */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(0, 255, 204, 0.45);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Ajustes para móviles */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .maintenance-card {
+        padding: 24px 16px 22px;
+        border-radius: 18px;
+      }
+
+      .progress-panel {
+        padding: 12px 13px;
+      }
+
+      .step-item {
+        font-size: 0.77rem;
+      }
+
+      .brand-name {
+        font-size: 0.92rem;
+      }
+    }
+
+    /* Accesibilidad: reducir animaciones */
+    @media (prefers-reduced-motion: reduce) {
+      .christmas-snow,
+      .glow-orb {
+        display: none;
+      }
+
+      .icon-ring svg,
+      .status-dot,
+      .step-icon--active,
+      .progress-fill::after,
+      .maintenance-card::before {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="glow-orb glow-orb--cyan" aria-hidden="true"></div>
+  <div class="glow-orb glow-orb--purple" aria-hidden="true"></div>
+
+  <!-- Capa de nieve navideña -->
+  <div id="christmas-snow" class="christmas-snow" aria-hidden="true"></div>
+
+  <main class="page-shell">
+    <!-- Cabecera con identidad de marca -->
+    <div class="brand-bar" aria-label="Antasax Store">
+      <span class="brand-name">ANTASAX</span>
+      <span class="brand-badge">STORE</span>
+    </div>
+
+    <!-- Tarjeta principal de mantenimiento -->
+    <section class="maintenance-card" aria-labelledby="maintenance-title">
+      <div class="icon-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Actualización en curso</span>
+      </div>
+
+      <h1 id="maintenance-title" class="title">Página en mantenimiento</h1>
+
+      <p class="lead-reason">
+        Actualmente estamos en mantenimiento debido a un <strong>cambio de distribuidor</strong>.
+      </p>
+
+      <p class="sub-message">
+        Estamos realizando esta transición para ofrecerte un servicio más estable, mejor disponibilidad de paquetes y recargas más rápidas. Agradecemos tu paciencia y comprensión mientras completamos los ajustes.
+      </p>
+
+      <!-- Estado del proceso -->
+      <div class="progress-panel" role="status" aria-label="Progreso del cambio de distribuidor">
+        <div class="progress-header">
+          <span class="progress-label">Estado de la transición</span>
+          <span class="progress-tag">En proceso</span>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill"></div>
+        </div>
+
+        <ul class="steps-list">
+          <li class="step-item">
+            <span class="step-left">
+              <span class="step-icon step-icon--done" aria-hidden="true">✓</span>
+              <span>Cierre del proveedor anterior</span>
+            </span>
+            <span class="step-state step-state--done">Listo</span>
+          </li>
+          <li class="step-item">
+            <span class="step-left">
+              <span class="step-icon step-icon--active" aria-hidden="true">•</span>
+              <span>Integración del nuevo distribuidor</span>
+            </span>
+            <span class="step-state step-state--active">En curso</span>
+          </li>
+          <li class="step-item">
+            <span class="step-left">
+              <span class="step-icon step-icon--pending" aria-hidden="true">○</span>
+              <span>Verificación y reapertura de la tienda</span>
+            </span>
+            <span class="step-state step-state--pending">Pendiente</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="info-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>
+          Las compras y recargas se encuentran pausadas temporalmente. En cuanto finalice el cambio de distribuidor, la tienda volverá a estar disponible con normalidad.
+        </span>
+      </div>
+
+      <button type="button" id="refresh-btn" class="refresh-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Verificar disponibilidad</span>
+      </button>
+
+      <p class="team-signature">Att: <strong>el equipo de desarrolladores de Antasax</strong></p>
+    </section>
+
+    <footer class="footer-note">
+      <strong>Antasax Store</strong> · Recargas digitales en Venezuela<br />
+      © 2026 Antasax Store. Todos los derechos reservados.
+    </footer>
+  </main>
+
+  <div id="status-toast" class="toast" role="status" aria-live="polite">
+    La tienda sigue en mantenimiento por cambio de distribuidor.
+  </div>
+
+  <script>
+    (function () {
+      // Generador de copos de nieve acorde a la temporada navideña de Antasax Store
+      const snowContainer = document.getElementById('christmas-snow');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (snowContainer && !prefersReduced) {
+        const glyphs = ['❄', '❅', '❆', '•'];
+        const count = window.innerWidth < 600 ? 32 : 42;
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'snowflake';
+          flake.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+
+          const size = (Math.random() * 10 + 9).toFixed(1);
+          const left = (Math.random() * 100).toFixed(2);
+          const duration = (Math.random() * 11 + 9).toFixed(2);
+          const delay = (-Math.random() * 20).toFixed(2);
+          const opacity = (Math.random() * 0.4 + 0.35).toFixed(2);
+
+          flake.style.left = left + '%';
+          flake.style.fontSize = size + 'px';
+          flake.style.opacity = opacity;
+          flake.style.animationDuration = duration + 's';
+          flake.style.animationDelay = delay + 's';
+
+          fragment.appendChild(flake);
+        }
+
+        snowContainer.appendChild(fragment);
+      }
+
+      // Botón para comprobar si ya volvió el sitio
+      const refreshBtn = document.getElementById('refresh-btn');
+      const toast = document.getElementById('status-toast');
+      let toastTimer = null;
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+          if (toast) {
+            toast.textContent = 'Comprobando estado de Antasax Store...';
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+              toast.classList.remove('show');
+            }, 2200);
+          }
+
+          setTimeout(function () {
+            window.location.reload();
+          }, 550);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
